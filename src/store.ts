@@ -3,6 +3,7 @@ import type { AnyPose, Camera, Character, Clip, Layer, Pixels, Pose, Project } f
 import { celKey, getCel, newProject, uid } from './core/project';
 import { blank, clone, drawFloating, hash, hexToRgba, outline, quantize, type Floating } from './core/raster';
 import { setLang, tr, type Lang } from './i18n/tr';
+import { cutByBones } from './core/cut';
 import { applyEffects } from './core/effects';
 import { applyStyle, inspect, sourceColors, tidy, toColors } from './core/filters';
 import { renderCharacter, type View } from './core/render3d';
@@ -109,6 +110,8 @@ export function redo() {
 export function jumpHistory(i: number) { while (get().past.length > i && !get().lifted) undo(); while (get().past.length < i && get().future.length) redo(); }
 
 export function openProject(p: Project, dirty = false) {
+  // części wycinane automatycznie liczymy od nowa, żeby starsze projekty korzystały z poprawek podziału
+  if (p.character.auto && p.character.source) p = { ...p, character: { ...p.character, segments: cutByBones(p.character, p.character.source.w, p.character.source.h) } };
   lastKey = '';
   set((s) => ({ project: p, docId: uid(), past: [], future: [], dirty, lifted: null, selection: null, view: null, edit: null, playing: null, pose: {}, time: 0, keySel: null, exportClips: null,
     layerId: p.layers[p.layers.length - 1].id, frameId: p.frames[0].id, segId: null, rigSel: null, clipId: p.character.clips[0]?.id ?? null, free: { ...s.free, on: false } }));

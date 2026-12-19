@@ -26,6 +26,15 @@ describe('postać z jednego rysunku', () => {
     const c = made().character, own = colors(c.source!.pixels), k = presetClip('walk', c)!;
     for (let f = 0; f < k.length; f++) for (const q of colors(renderCharacter(c, sampleClip(k, f), W, H, cam, { clean: true, joints: true }))) expect(own.has(q)).toBe(true);
   });
+  it('obrócony widok nie sypie pikselami i nie ma dziur', () => {
+    const c = made().character, k = presetClip('walk', c)!, keep = inspect(c, W, H).lonely, stray = (p: Pixels) => { const t = tidy(p, 80, 80, keep); let n = 0; for (let i = 0; i < p.length; i += 4) if (p[i] !== t[i] || p[i + 1] !== t[i + 1] || p[i + 2] !== t[i + 2]) n++; return n; };
+    for (const yaw of [-40, -20, 10, 25, 40]) for (const zoom of [1, 1.75]) {
+      const p = renderCharacter(c, sampleClip(k, 2), W, H, { ...cam, outW: 80, outH: 80, yaw, pitch: 10, zoom }, { clean: true, joints: true });
+      expect(stray(p), `szum ${yaw} ${zoom}`).toBeLessThan(14);
+      let holes = 0; for (let y = 1; y < 79; y++) for (let x = 1; x < 79; x++) { const a = (X: number, Y: number) => p[(Y * 80 + X) * 4 + 3]; if (!a(x, y) && a(x - 1, y) && a(x + 1, y) && a(x, y - 1) && a(x, y + 1)) holes++; }
+      expect(holes, `dziury ${yaw} ${zoom}`).toBeLessThan(4);
+    }
+  });
   it('zmiana rysunku odświeża części, a szkielet zostaje', () => {
     const p = made(), key = celKey(p.layers[0].id, p.frames[0].id), px = clone(p.cels[key]), b = bounds(px, W, H)!;
     expect(linkedPixels(p)).toEqual(p.character.source!.pixels);

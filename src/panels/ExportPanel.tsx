@@ -6,6 +6,7 @@ import type { ExportProfile, Project } from '../core/types';
 import { hash } from '../core/raster';
 import { commit, renderClip, set, toast, useStore, type State } from '../store';
 import { clipShot, download, safeName } from '../actions';
+import { turned } from './RigPanels';
 import { Btn, Check, Empty, Num, Sec, Select } from '../ui/bits';
 
 const pad = (n: number) => String(n).padStart(3, '0');
@@ -20,6 +21,7 @@ export function ExportPanel() {
   const checks = useMemo(() => {
     const o = checkShots(shots, sheet, e.scale);
     if (source === 'clips') { const old = clips.filter((c) => !s.exportClips || s.exportClips.includes(c.id)).flatMap((c) => Object.keys(c.overrides).filter((f) => +f < c.length && hash(renderClip(p, c, +f)) !== c.overrides[+f].baseHash).map((f) => `${c.name} ${+f + 1}`)); if (old.length) o.push({ level: 'warn', text: `Ręczne poprawki starsze niż zmiany szkieletu, kamery lub efektów: ${old.join(', ')}.` }); }
+    if (source === 'clips' && turned(p.camera)) o.push({ level: 'warn', text: 'Kamera jest obrócona lub przybliżona. Aby postać wyglądała jak na rysunku, kliknij „Na wprost” w trybie Ruch 3D.' });
     if (shots.some((q) => q.pixels.some((v, i) => i % 4 === 3 && v > 0 && v < 255))) o.push({ level: 'warn', text: 'Są półprzezroczyste piksele, na przykład z cienia lub poświaty. PNG je zachowa, ale w GIF będą pełne albo znikną.' });
     return o;
   }, [shots, sheet, e.scale, source, clips, p, s.exportClips]);

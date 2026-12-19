@@ -35,7 +35,9 @@ export function cutByBones(ch: Character, w: number, h: number): Segment[] {
       edge = next;
     }
   });
-  return parts.filter((q) => bounds(q.px, w, h)).map((q) => ({ ...newSegment(q.b.name, w, h, q.px), ...(q.old ? { id: q.old.id, visible: q.old.visible } : {}), boneId: q.b.id, z: q.z, depth: roundDepth(q.px, w, h, 3), under: q.under }));
+  // części leżące obok siebie dostają wspólną bryłę: osobne miałyby na łączeniu widoczny uskok
+  const group = (z: number) => (z > 2 ? 1 : z < -2 ? -1 : 0), bulk = new Map([-1, 0, 1].map((g) => { const o = blank(w, h); for (const q of parts) if (group(q.z) === g) blendOver(o, q.px); return [g, roundDepth(o, w, h, g ? 2 : 4)]; }));
+  return parts.filter((q) => bounds(q.px, w, h)).map((q) => ({ ...newSegment(q.b.name, w, h, q.px), ...(q.old ? { id: q.old.id, visible: q.old.visible } : {}), boneId: q.b.id, z: q.z, depth: bulk.get(group(q.z))!.map((d, i) => (q.px[i * 4 + 3] ? d : 0)), under: q.under }));
 }
 function darkness(p: Pixels) {
   const l = (i: number) => 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]; let sum = 0, n = 0;

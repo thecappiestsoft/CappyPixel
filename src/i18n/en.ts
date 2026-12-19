@@ -532,7 +532,10 @@ Tę kończynę prowadzi IK. Przeciągnij różowy cel albo przełącz ją na FK.
 Przesunięcie | Move
 Obrót kości | Rotate bone
 Ustawiaj pozę | Edit the pose
-Obracaj widok (także prawym przyciskiem) | Orbit the view (also with the right button)
+Obracaj i przybliżaj kamerę eksportu | Orbit and zoom the export camera
+Przywróć kamerę na wprost, w skali 1× | Reset the camera to front view at 1×
+Na wprost | Front view
+Kamera jest obrócona lub przybliżona. Aby postać wyglądała jak na rysunku, kliknij „Na wprost” w trybie Ruch 3D. | The camera is turned or zoomed. To make the character look like the drawing, click “Front view” in 3D motion mode.
 Sam sprite, jak w eksporcie | Sprite only, as exported
 Sprite z kośćmi | Sprite with bones
 Swobodny podgląd: nie zmienia kamery eksportu | Free view: does not change the export camera
