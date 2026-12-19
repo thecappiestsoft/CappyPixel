@@ -27,7 +27,7 @@ Paczki nie mają płatnych certyfikatów, więc Windows i macOS pokażą ostrze�
 
 ## Strona
 
-`.github/workflows/pages.yml` testuje, buduje i publikuje wersję przeglądarkową po każdym wypchnięciu na `main`. W ustawieniach repozytorium Pages musi mieć źródło „GitHub Actions”.
+`.github/workflows/pages.yml` testuje, buduje i publikuje wersję przeglądarkową po każdym wypchnięciu na `main`. Najlepiej ustawić w Settings → Pages źródło „GitHub Actions”; wtedy GitHub nie publikuje dodatkowo surowych plików z gałęzi.
 
 ## Budowa
 

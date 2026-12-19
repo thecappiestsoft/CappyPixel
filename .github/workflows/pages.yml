@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -25,5 +26,15 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
+      # Dopóki Pages ma źródło „Deploy from a branch”, GitHub publikuje też surowe pliki. Czekamy, żeby ta wersja weszła jako ostatnia.
+      - name: Poczekaj na wydanie z gałęzi
+        run: |
+          for i in $(seq 60); do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" -q '[.workflow_runs[] | select(.path | startswith("dynamic/pages")) | .status] | first // "brak"')
+            echo "$s"
+            if [ "$s" = completed ] || [ "$s" = brak ]; then break; fi
+            sleep 5
+          done
+        env: { GH_TOKEN: '${{ github.token }}' }
       - id: deployment
         uses: actions/deploy-pages@v5
