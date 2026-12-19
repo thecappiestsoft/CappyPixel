@@ -1,0 +1,51 @@
+name: Paczki Kapixel
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: macos-latest, name: mac }
+          - { os: ubuntu-latest, name: linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kapixel-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+            release/*.tar.gz
+      - if: matrix.name == 'linux'
+        uses: actions/upload-artifact@v7
+        with: { name: kapixel-przegladarka, path: dist }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: paczki }
+      - run: |
+          (cd paczki/kapixel-przegladarka && zip -qr ../kapixel-przegladarka.zip .)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Kapixel $GITHUB_REF_NAME" paczki/kapixel-przegladarka.zip paczki/kapixel-windows/* paczki/kapixel-mac/* paczki/kapixel-linux/*
+        env:
+          GH_TOKEN: ${{ github.token }}
