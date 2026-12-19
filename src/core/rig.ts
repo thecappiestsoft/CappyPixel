@@ -168,12 +168,12 @@ export const TEMPLATES: Record<string, { label: string; bones: T[] }> = {
   humanoid: { label: 'Humanoid', bones: human(0.28, 0.56, 0.22) },
   chibi: { label: 'Chibi', bones: human(0.5, 0.74, 0.24) },
   quad: { label: 'Czworonóg', bones: [
-    ['hips', 'Miednica', null, 0.25, 0.45, 0.4, 0.43], ['chest', 'Grzbiet', 'hips', 0.4, 0.43, 0.68, 0.42], ['head', 'Głowa', 'chest', 0.7, 0.4, 0.97, 0.3], ['tail', 'Ogon', 'hips', 0.2, 0.42, 0.02, 0.5],
+    ['hips', 'Miednica', null, 0.28, 0.48, 0.42, 0.46], ['chest', 'Grzbiet', 'hips', 0.42, 0.46, 0.6, 0.4], ['head', 'Głowa', 'chest', 0.62, 0.36, 0.9, 0.34], ['tail', 'Ogon', 'hips', 0.2, 0.42, 0.02, 0.5],
     ...(['L', 'P'] as const).flatMap((s): T[] => {
-      const f = s === 'L' ? 0.7 : 0.62, b = s === 'L' ? 0.3 : 0.2;
+      const f = s === 'L' ? 0.56 : 0.69, b = s === 'L' ? 0.18 : 0.31; // bliższe nogi stoją trochę z tyłu
       return [
-        ...limb('arm', ['Przednia góra', 'Przednia dół', 'Przednia łapa'], 'chest', s, [f, 0.55, f, 0.75, f, 0.93, f + 0.07, 0.96]),
-        ...limb('leg', ['Tylna góra', 'Tylna dół', 'Tylna łapa'], 'hips', s, [b, 0.55, b, 0.75, b, 0.93, b + 0.07, 0.96]),
+        ...limb('arm', ['Przednia góra', 'Przednia dół', 'Przednia łapa'], 'chest', s, [f, 0.63, f, 0.78, f, 0.91, f + 0.07, 0.95]),
+        ...limb('leg', ['Tylna góra', 'Tylna dół', 'Tylna łapa'], 'hips', s, [b, 0.63, b, 0.78, b, 0.91, b + 0.07, 0.95]),
       ];
     }),
   ] },

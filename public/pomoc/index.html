@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Instrukcja Kapixel: rysowanie, animacja klatkowa, postać ze szkieletem, filtry, efekty i eksport. Ze zrzutami ekranu i nagraniami.">
+<link rel="icon" href="../icon.svg"><title>Instrukcja Kapixel</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fa,#171920);--panel:light-dark(#fff,#20232c);--text:light-dark(#1c1f29,#eceef4);--mute:light-dark(#5a6174,#a3a9b9);--line:light-dark(#d5d9e2,#353a47);--acc:light-dark(#17795f,#4fd0ae);--note:light-dark(#e2f4ee,#1d3a34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:270px minmax(0,820px);gap:48px;max-width:1180px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;font-size:15px}nav img{image-rendering:pixelated;vertical-align:middle;margin-right:8px}nav b{font-size:18px}nav ol{list-style:none;margin:18px 0;padding:0}nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--text);text-decoration:none}nav a:hover{background:var(--line)}nav .go{background:var(--acc);color:light-dark(#fff,#08251e);font-weight:600;text-align:center}
+main{padding:28px 0 80px;min-width:0}h1{font-size:38px;line-height:1.15;margin:0 0 10px}h2{font-size:27px;line-height:1.25;margin:64px 0 10px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:19px;margin:32px 0 6px}p,ul,ol{margin:0 0 14px}li{margin:4px 0}a{color:var(--acc)}
+figure{margin:20px 0}figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{color:var(--mute);font-size:15px;margin-top:6px}
+kbd{font:600 14px "Segoe UI",sans-serif;padding:1px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}th{font-weight:600}td:first-child{font-weight:600;white-space:nowrap}
+.tab{overflow-x:auto}.note{background:var(--note);border-radius:10px;padding:14px 18px;margin:18px 0}.note p:last-child{margin:0}.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:20px 0}.paths a{display:block;padding:16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none}.paths a:hover{border-color:var(--acc)}.paths b{display:block;font-size:18px}
+footer{margin-top:60px;color:var(--mute)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px}nav{position:static;max-height:none;padding-bottom:0}nav ol{columns:2;margin:12px 0}h1{font-size:30px}td:first-child{white-space:normal}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body><div class="wrap">
+<nav aria-label="Spis treści"><img src="../icon.svg" width="40" height="40" alt=""><b>Kapixel</b>
+<ol><li><a href="#start">Od czego zacząć</a></li><li><a href="#ozyw">Ożyw swoją postać</a></li><li><a href="#klatki">Animacja klatka po klatce</a></li><li><a href="#okno">Okno programu</a></li><li><a href="#rysowanie">Rysowanie</a></li><li><a href="#kolor">Kolor i paleta</a></li><li><a href="#warstwy">Warstwy</a></li><li><a href="#obraz">Cały obraz</a></li><li><a href="#os">Oś czasu 2D</a></li><li><a href="#szkielet">Szkielet i części</a></li><li><a href="#ruch">Ruch 3D</a></li><li><a href="#filtry">Filtry pixel-art</a></li><li><a href="#poprawki">Poprawianie klatek</a></li><li><a href="#efekty">Efekty i światło</a></li><li><a href="#eksport">Eksport</a></li><li><a href="#pliki">Zapis i pliki</a></li><li><a href="#panele">Panele i układy</a></li><li><a href="#skroty">Skróty klawiszowe</a></li><li><a href="#problemy">Gdy coś nie działa</a></li></ol>
+<a class="go" href="../index.html">Otwórz Kapixel</a></nav>
+<main>
+<h1>Instrukcja Kapixel</h1>
+<p>Kapixel służy do rysowania pixel artu i robienia z niego animacji. Możesz rysować każdą klatkę osobno albo narysować postać raz i pozwolić, żeby program ją poruszył.</p>
+
+<h2 id="start">Od czego zacząć</h2>
+<p>Przy pierwszym uruchomieniu zobaczysz ekran startowy. Wrócisz do niego w każdej chwili z menu <b>Plik → Ekran startowy</b>.</p>
+<figure><img src="img/ekran-startowy.webp" width="1280" height="800" alt="Ekran startowy z wyborem: Ożyw postać, Animacja klatka po klatce, Sam rysunek oraz dwa przykłady"><figcaption>Ekran startowy. Po wybraniu jednej z dwóch pierwszych opcji u góry okna pojawi się przewodnik z kolejnymi krokami.</figcaption></figure>
+<div class="paths"><a href="#ozyw"><b>Ożyw postać</b>Rysujesz raz, program dodaje chód, bieg lub skok.</a><a href="#klatki"><b>Klatka po klatce</b>Rysujesz każdą klatkę. Dobre na krótki GIF.</a></div>
+<div class="note"><p><b>Gdzie rysuję grafikę?</b> Zawsze na płótnie w trybie <b>Rysowanie</b>. Ten sam rysunek trafia potem na Oś czasu 2D i do modułu 3D. Niczego nie trzeba przenosić ani importować osobno.</p></div>
+<p>Najłatwiej poznać program na przykładzie <b>Kapi krok po kroku</b>. Dostajesz gotowy rysunek kapibary i sam przechodzisz z nim cały proces.</p>
+
+<h2 id="ozyw">Ożyw swoją postać</h2>
+<figure><img src="img/film-ozyw.webp" width="960" height="600" alt="Nagranie: od rysunku kapibary przez wybór szkieletu do chodu i biegu"><figcaption>Cała droga od rysunku do biegnącej kapibary.</figcaption></figure>
+<h3>1. Narysuj postać</h3>
+<p>Narysuj całą postać na jednym płótnie. Najlepszy efekt da postać z boku, patrząca w prawo, z odstępem między nogami i rękami odsuniętymi od tułowia. Możesz rysować na kilku warstwach. Gotowy obraz wczytasz przyciskiem <b>Wczytaj obraz</b> w przewodniku. Na końcu kliknij <b>Rysunek gotowy</b>.</p>
+<h3>2. Wybierz szkielet</h3>
+<p>Powiedz programowi, kogo narysowałeś: człowieka, człowieka z dużą głową czy zwierzę na czterech łapach. Kapixel doda kości i podzieli rysunek na części ciała. Twój rysunek zostaje bez zmian.</p>
+<h3>3. Ustaw stawy</h3>
+<p>Przeciągnij białe punkty tak, aby leżały na kolanach, łokciach, szyi i biodrach. Kolorowe pola pokazują, jak rysunek jest podzielony. Po każdym przesunięciu części wycinają się na nowo.</p>
+<figure><img src="img/film-stawy.webp" width="960" height="600" loading="lazy" alt="Nagranie: przeciąganie stawu kolana i szyi"><figcaption>Przeciąganie stawów. Podział na części zmienia się od razu.</figcaption></figure>
+<h3>4. Dodaj ruch</h3>
+<p>Kliknij <b>Chód</b>, <b>Bieg</b>, <b>Bezczynność</b> lub <b>Skok</b>. Każdy ruch staje się osobnym klipem, który możesz dowolnie zmienić.</p>
+<h3>5. Użyj animacji</h3>
+<p><b>Wstaw do animacji 2D</b> zamienia ruch w zwykłe klatki na nowej warstwie. Możesz wtedy dorysować tło albo dodać inne postacie. <b>Przejdź do eksportu</b> od razu zapisuje ruch do pliku.</p>
+<figure><img src="img/film-do-2d.webp" width="960" height="600" loading="lazy" alt="Nagranie: wstawianie klipu na Oś czasu 2D"><figcaption>Klip jako klatki na Osi czasu 2D. Warstwa z pierwotnym rysunkiem jest ukrywana, żeby postać nie była widoczna podwójnie.</figcaption></figure>
+<div class="note"><p><b>Chcesz poprawić rysunek później?</b> Zmień go w trybie Rysowanie. Gdy wrócisz do szkieletu, pojawi się pasek z przyciskiem <b>Zaktualizuj postać</b>. Szkielet i ruchy zostaną bez zmian.</p></div>
+
+<h2 id="klatki">Animacja klatka po klatce</h2>
+<figure><img src="img/film-klatki.webp" width="960" height="600" loading="lazy" alt="Nagranie: piłka rysowana i przesuwana w kolejnych klatkach"><figcaption>Odbijająca się piłka z czterech klatek.</figcaption></figure>
+<ol><li>W trybie <b>Animacja</b> narysuj pierwszą klatkę.</li><li>Kliknij <b>Powiel klatkę</b> w przewodniku albo ikonę <b>Duplikuj klatkę</b> na Osi czasu 2D.</li><li>Zmień coś małego. Poprzednia klatka prześwituje na czerwono, a następna na niebiesko.</li><li>Powtarzaj, a potem kliknij <b>Odtwórz</b>. Tempo ustawisz polem <b>Wszystkie … FPS</b>.</li><li>Zapisz wynik w trybie <b>Eksport</b>.</li></ol>
+
+<h2 id="okno">Okno programu</h2>
+<figure><img src="img/tryb-rysowanie.webp" width="1280" height="800" loading="lazy" alt="Tryb Rysowanie z narzędziami po lewej, płótnem i paletą po prawej"><figcaption>Tryb Rysowanie: narzędzia, płótno, kolor i warstwy.</figcaption></figure>
+<p>U góry jest pięć trybów pracy. Każdy pokazuje tylko potrzebne panele.</p>
+<div class="tab"><table><tr><th>Tryb</th><th>Do czego służy</th></tr><tr><td>Rysowanie</td><td>Tworzenie i poprawianie grafiki.</td></tr><tr><td>Animacja</td><td>Klatki na Osi czasu 2D.</td></tr><tr><td>Szkielet</td><td>Kości, stawy i podział rysunku na części.</td></tr><tr><td>Ruch 3D</td><td>Gotowe ruchy, własne pozy, filtry i kamera.</td></tr><tr><td>Eksport</td><td>Zapis do PNG, GIF i JSON.</td></tr></table></div>
+<p>Pasek obok trybów pokazuje ustawienia wybranego narzędzia. Na dole widać nazwę projektu, rozmiar płótna, położenie kursora i stan autozapisu. Język zmienisz przyciskiem <b>EN / PL</b>, a jasny lub ciemny motyw ikoną słońca.</p>
+<h3>Wyszukiwarka poleceń</h3>
+<p>Nie wiesz, gdzie coś jest? Naciśnij <kbd>Ctrl+K</kbd> i wpisz, czego szukasz, na przykład „kontur”.</p>
+<figure><img src="img/wyszukiwarka.webp" width="1280" height="800" loading="lazy" alt="Wyszukiwarka poleceń z wpisanym słowem kontur"></figure>
+
+<h2 id="rysowanie">Rysowanie</h2>
+<figure><img src="img/film-rysowanie.webp" width="960" height="600" loading="lazy" alt="Nagranie: elipsa, wypełnienie kolorem i rysowanie buźki"><figcaption>Elipsa, wypełnienie i ołówek.</figcaption></figure>
+<div class="tab"><table><tr><th>Narzędzie</th><th>Klawisz</th><th>Jak działa</th></tr>
+<tr><td>Ołówek</td><td><kbd>B</kbd></td><td>Rysuje piksele. Prawy przycisk myszy używa drugiego koloru. <b>Gładka linia</b> usuwa schodki z kresek o grubości 1 px.</td></tr>
+<tr><td>Gumka</td><td><kbd>E</kbd></td><td>Usuwa piksele do przezroczystości.</td></tr>
+<tr><td>Wypełnij</td><td><kbd>G</kbd></td><td>Wypełnia obszar jednego koloru. <b>Tolerancja</b> obejmuje też podobne kolory. Wyłącz <b>Tylko stykające się</b>, aby zmienić kolor na całej warstwie.</td></tr>
+<tr><td>Pipeta</td><td><kbd>I</kbd></td><td>Pobiera kolor z obrazu. Działa też z <kbd>Alt</kbd> przy innych narzędziach.</td></tr>
+<tr><td>Linia</td><td><kbd>L</kbd></td><td>Z <kbd>Shift</kbd> prowadzi linię co 45°.</td></tr>
+<tr><td>Prostokąt, Elipsa</td><td><kbd>R</kbd> <kbd>O</kbd></td><td>Z <kbd>Shift</kbd> rysuje kwadrat lub koło. Opcja <b>Wypełniony</b> jest na pasku ustawień.</td></tr>
+<tr><td>Zaznacz</td><td><kbd>M</kbd></td><td>Zaznacza prostokąt. <kbd>Shift</kbd> dodaje, <kbd>Ctrl</kbd> odejmuje. Gdy coś jest zaznaczone, rysujesz tylko w środku.</td></tr>
+<tr><td>Różdżka</td><td><kbd>W</kbd></td><td>Zaznacza obszar podobnego koloru.</td></tr>
+<tr><td>Przekształć</td><td><kbd>V</kbd></td><td>Przesuwa, skaluje i obraca zaznaczenie albo całą zawartość warstwy. Kółko u góry ramki obraca. <kbd>Enter</kbd> zatwierdza, <kbd>Esc</kbd> anuluje, a strzałki przesuwają o 1 px.</td></tr>
+<tr><td>Przesuń</td><td><kbd>H</kbd></td><td>Przesuwa widok. Działa też z przytrzymaną spacją lub środkowym przyciskiem myszy.</td></tr></table></div>
+<h3>Pomocne ustawienia</h3>
+<ul><li><b>Rozmiar</b> pędzla: suwak albo <kbd>[</kbd> i <kbd>]</kbd>.</li><li><b>Dithering</b>: rysuje co drugi piksel w szachownicę.</li><li><b>Symetria</b> pozioma i pionowa: program rysuje lustrzane odbicie. Oś zaznacza różowa linia.</li><li><b>Siatka pikseli</b>: widoczna przy powiększeniu od 800%.</li><li><b>Powiększenie</b>: kółko myszy. <kbd>Ctrl+0</kbd> dopasowuje obraz do okna.</li></ul>
+<h3>Schowek i historia</h3>
+<p>Wycinanie, kopiowanie i wklejanie działają pod <kbd>Ctrl+X</kbd>, <kbd>Ctrl+C</kbd> i <kbd>Ctrl+V</kbd>. Wklejony fragment możesz od razu przesunąć. Zmiany cofasz przez <kbd>Ctrl+Z</kbd>. Panel <b>Historia</b> pamięta ostatnie 120 kroków i pozwala wrócić do dowolnego z nich.</p>
+
+<h2 id="kolor">Kolor i paleta</h2>
+<ul><li>Lewy klik w próbkę ustawia kolor główny, a prawy drugi. <kbd>X</kbd> zamienia je miejscami.</li><li>Dokładny kolor wpiszesz jako kod, na przykład <b>#2fa88c</b>.</li><li>Suwak <b>Krycie</b> rysuje kolorem półprzezroczystym.</li><li>Ikony nad próbkami dodają i usuwają kolor oraz wczytują i zapisują paletę. Wczytasz pliki .hex, .gpl i .pal, a zapiszesz .gpl.</li><li><b>Rysuj tylko kolorami z palety</b> dobiera najbliższy kolor podczas rysowania i w renderze postaci.</li></ul>
+
+<h2 id="warstwy">Warstwy</h2>
+<p>Warstwa wyżej na liście zasłania te pod nią. Kolejność zmienisz strzałkami albo przeciąganiem.</p>
+<ul><li><b>Oko</b> ukrywa warstwę, <b>kłódka</b> chroni ją przed zmianami.</li><li>Nazwę zmienisz dwuklikiem lub klawiszem <kbd>F2</kbd>.</li><li><b>Krycie warstwy</b> ustawia przezroczystość.</li><li><b>Grupa</b> pozwala ukryć i zwinąć kilka warstw naraz.</li><li><b>Scal z warstwą niżej</b> łączy dwie warstwy w jedną we wszystkich klatkach.</li><li><b>Szkic</b> to warstwa pomocnicza. Widzisz ją podczas rysowania, ale nie trafia do eksportu ani do postaci. Obraz wczytasz od razu jako szkic z menu <b>Plik → Importuj obraz jako szkic</b>.</li></ul>
+
+<h2 id="obraz">Cały obraz</h2>
+<p>Menu <b>Obraz</b> działa na płótnie albo na bieżącej warstwie.</p>
+<div class="tab"><table><tr><th>Polecenie</th><th>Co robi</th></tr><tr><td>Skaluj obraz</td><td>Zmienia rozmiar razem z rysunkiem, bez rozmycia.</td></tr><tr><td>Rozmiar płótna</td><td>Dodaje lub obcina miejsce wokół rysunku.</td></tr><tr><td>Kadruj do zaznaczenia, Przytnij do zawartości</td><td>Usuwa zbędne brzegi.</td></tr><tr><td>Odbij, Obróć płótno</td><td>Odbija lub obraca wszystkie warstwy i klatki.</td></tr><tr><td>Dodaj kontur</td><td>Obrysowuje warstwę kolorem głównym.</td></tr><tr><td>Zamień kolor główny na drugi</td><td>Podmienia jeden kolor na drugi na warstwie lub w zaznaczeniu.</td></tr><tr><td>Ogranicz warstwę do palety</td><td>Zamienia każdy kolor na najbliższy z palety, opcjonalnie z ditheringiem.</td></tr></table></div>
+<p>Płótno i wczytywany obraz mogą mieć najwyżej 1024 × 1024 px. Do pixel artu zwykle wystarcza od 16 × 16 do 128 × 128.</p>
+
+<h2 id="os">Oś czasu 2D</h2>
+<figure><img src="img/animacja-2d.webp" width="1280" height="800" loading="lazy" alt="Tryb Animacja ze scenką kapibar nad stawem i klatkami na osi czasu"><figcaption>Przykład „Kapibary nad stawem”. Kolumny to klatki, wiersze to warstwy, a kropka oznacza, że w danej klatce coś narysowano.</figcaption></figure>
+<ul><li><b>Nowa klatka</b> <kbd>Alt+N</kbd> dodaje pustą, <b>Duplikuj klatkę</b> <kbd>Alt+D</kbd> kopiuje bieżącą.</li><li><b>Wcześniej</b> i <b>Później</b> przestawiają klatkę.</li><li><b>Klatka … ms</b> to czas jednej klatki, a <b>Wszystkie … FPS</b> ustawia tempo całej animacji.</li><li><b>Zakres od … do</b> odtwarza i eksportuje tylko wybrany fragment.</li><li><b>Onion skin</b> pokazuje do 5 klatek wstecz i w przód. Możesz zmienić ich krycie.</li><li><kbd>Enter</kbd> odtwarza i zatrzymuje, <kbd>,</kbd> i <kbd>.</kbd> przechodzą między klatkami.</li><li><b>Podgląd 1×</b> pokazuje animację w prawdziwym rozmiarze.</li></ul>
+
+<h2 id="szkielet">Szkielet i części</h2>
+<figure><img src="img/szkielet.webp" width="1280" height="800" loading="lazy" alt="Tryb Szkielet: lista kości, kolorowe części ciała i stawy"><figcaption>Każdy kolor to jedna część ciała przypisana do jednej kości.</figcaption></figure>
+<p>Zwykle wystarczy przeciągnąć stawy. Połączone kości przesuwają się razem. Gdy włączone jest <b>Wycinaj części automatycznie</b>, podział sam nadąża za stawami.</p>
+<h3>Więcej narzędzi</h3>
+<p>Przycisk <b>Więcej narzędzi</b> odsłania ręczne poprawki. Użycie narzędzi do części lub głębi wyłącza automatyczne wycinanie, żeby program nie nadpisał Twojej pracy.</p>
+<figure><img src="img/szkielet-narzedzia.webp" width="1280" height="800" loading="lazy" alt="Dodatkowe narzędzia szkieletu i właściwości wybranej kości"></figure>
+<div class="tab"><table><tr><th>Narzędzie</th><th>Co robi</th></tr><tr><td>Nowa kość</td><td>Przeciągnij od stawu do końca kości. Wybrana wcześniej kość zostanie rodzicem, czyli będzie poruszać nową.</td></tr><tr><td>Wytnij prostokąt, Wytnij lassem</td><td>Tworzy część z zaznaczonego fragmentu. Z <kbd>Shift</kbd> dodaje go do wybranej części.</td></tr><tr><td>Dodaj do maski, Usuń z maski</td><td>Pędzel, który dodaje lub usuwa piksele wybranej części.</td></tr><tr><td>Maluj głębię</td><td>Ustawia grubość pikseli. Widać ją po obróceniu postaci.</td></tr></table></div>
+<h3>Panel Szkielet i segmenty</h3>
+<ul><li><b>Humanoid, Chibi, Czworonóg, Własny</b> zmieniają szkielet. Zmiana usuwa klipy, ale możesz ją cofnąć.</li><li>Ikona lustra tworzy drugą, odbitą kończynę.</li><li>Ikona pinezki dodaje kontroler IK (patrz niżej).</li><li><b>Z warstw</b> robi osobną część z każdej widocznej warstwy. To najlepszy sposób, gdy rysujesz ręce i nogi na osobnych warstwach.</li><li><b>Z kości</b> dzieli rysunek od nowa.</li><li><b>Zaokrąglij</b> i <b>Spłaszcz</b> ustawiają grubość wszystkich części.</li><li><b>Kontrola szkieletu</b> wypisuje problemy, na przykład część bez kości. Kliknij wpis, aby przejść do niej.</li></ul>
+<h3>Właściwości kości i części</h3>
+<p>Po wybraniu kości zobaczysz jej pozę. W zwiniętej sekcji <b>Budowa kości</b> zmienisz rodzica, długość, kierunek i dozwolony zakres kąta. W sekcji <b>Segment</b> przypiszesz część do innej kości i ustawisz <b>Pozycję w głębi (Z)</b>. Większa wartość przesuwa część do przodu.</p>
+
+<h2 id="ruch">Ruch 3D</h2>
+<figure><img src="img/ruch-3d.webp" width="1280" height="800" loading="lazy" alt="Tryb Ruch 3D: klipy, podgląd postaci, filtry i oś czasu szkieletu"></figure>
+<h3>Klipy</h3>
+<p>Klip to jeden ruch, na przykład chód. Gotowe są: Bezczynność, Chód, Bieg, Skok, Atak, Trafienie, Obrót 3D i Machanie. Ikona kopii tworzy wariant klipu z tym samym szkieletem.</p>
+<h3>Zmiana pozy</h3>
+<figure><img src="img/film-poza.webp" width="960" height="600" loading="lazy" alt="Nagranie: przeciąganie głowy kapibary i odtworzenie zmienionego chodu"><figcaption>Przeciągnięcie kości zapisuje klucz, a program sam dorabia ruch pomiędzy.</figcaption></figure>
+<ul><li>Przeciągnij koniec kości, aby ją obrócić. Przeciągnij główny staw bioder, aby przesunąć całą postać.</li><li>Przy włączonych <b>Automatycznych kluczach</b> zmiana zapisuje się od razu w bieżącej klatce. Bez nich to tylko próba, którą zapiszesz przyciskiem <b>Dodaj klucz</b> <kbd>K</kbd>.</li><li>Dokładne wartości wpiszesz w panelu <b>Właściwości</b>.</li></ul>
+<h3>Oś czasu szkieletu</h3>
+<ul><li>Żółty romb to <b>klucz</b>, czyli zapamiętana poza kości. Przeciągnij go, aby zmienić moment ruchu. Dwuklik w wierszu dodaje klucz, a <kbd>Delete</kbd> usuwa wybrany.</li><li><b>Przejście</b> określa, jak kość rusza się do następnego klucza: łagodnie, liniowo, skokowo i tak dalej.</li><li><b>FPS</b> i <b>Klatki</b> ustawiają tempo i długość. Ikona stopera rozciąga lub ściska cały klip razem z kluczami.</li><li>Pozę możesz skopiować, wkleić albo wkleić w lustrzanym odbiciu.</li></ul>
+<h3>FK i IK</h3>
+<p><b>FK</b> oznacza, że obracasz każdą kość osobno. <b>IK</b> działa odwrotnie: przeciągasz różowy kwadrat na końcu kończyny, a kolano lub łokieć zgina się samo. Tryb zmienisz po wybraniu kontrolera IK na liście. <b>Przypięty w miejscu</b> trzyma stopę na ziemi, gdy reszta ciała się rusza. Gotowe ruchy używają FK.</p>
+<h3>Kamera i obrót</h3>
+<p>Przycisk <b>Kamera</b> albo prawy przycisk myszy obraca widok, a kółko zmienia skalę. Oba zmieniają też to, co trafi do eksportu. Jeśli chcesz tylko obejrzeć postać, włącz <b>Swobodny podgląd</b>. Widok, który Ci się spodoba, przeniesiesz do eksportu przyciskiem <b>Ustaw jako kamerę</b>.</p>
+<figure><img src="img/swobodny-podglad.webp" width="1280" height="800" loading="lazy" alt="Swobodny podgląd postaci obróconej w przestrzeni"></figure>
+<p><b>2.5D</b> ogranicza obrót do niewielkich kątów, przy których rysunek wygląda najlepiej. <b>Pełne 3D</b> pozwala obejrzeć postać z każdej strony. Z tyłu zobaczysz ten sam rysunek w odbiciu, bo program zna tylko jedną stronę postaci.</p>
+<p>W sekcji <b>Klatka wynikowa</b> ustawisz rozmiar obrazka. Powiększ go, jeśli skacząca postać wychodzi poza ramkę.</p>
+
+<h2 id="filtry">Filtry pixel-art</h2>
+<p>Filtry pilnują, żeby postać w ruchu wyglądała jak narysowana ręcznie. Znajdziesz je w trybie <b>Ruch 3D</b>, w panelu <b>Filtry i kamera</b>. Cztery pierwsze są włączone od początku.</p>
+<div class="tab"><table><tr><th>Filtr</th><th>Co daje</th></tr><tr><td>Czysty obrót pikseli</td><td>Obrócone części nie mają poszarpanych krawędzi.</td></tr><tr><td>Ukryj linie w stawach</td><td>Znikają kreski tam, gdzie łączą się części ciała.</td></tr><tr><td>Tylko kolory z rysunku</td><td>Światło i cieniowanie korzystają z kolorów, których sam użyłeś.</td></tr><tr><td>Usuń zabłąkane piksele</td><td>Znikają pojedyncze obce piksele. Błysk w oku i inne drobiazgi z Twojego rysunku zostają.</td></tr><tr><td>Ciemniejsze boki brył</td><td>Przyciemnia boki widoczne po obróceniu postaci.</td></tr><tr><td>Dodatkowy kontur</td><td>Obrysowuje postać wybranym kolorem.</td></tr><tr><td>Obrót kości co</td><td>Ogranicza kąty, na przykład do 15°. Ruch jest wtedy bardziej „skokowy”, jak w starych grach.</td></tr></table></div>
+<figure><img src="img/filtry-konsolka.webp" width="1280" height="800" loading="lazy" alt="Kapibara w stylu starej zielonej konsolki"><figcaption>Styl „Stara konsolka (zielony)”. Do wyboru są też 16, 8 i 4 kolory, czarno-biały i sepia.</figcaption></figure>
+
+<h2 id="poprawki">Poprawianie klatek</h2>
+<p>Żaden automat nie zastąpi ręcznej poprawki. Zatrzymaj ruch na klatce, która Ci się nie podoba, i kliknij <b>Dopracuj klatkę</b>. Otworzy się na płótnie i poprawisz ją zwykłymi narzędziami. Potem kliknij <b>Zakończ poprawianie</b>.</p>
+<figure><img src="img/dopracuj-klatke.webp" width="1280" height="800" loading="lazy" alt="Klatka chodu otwarta do ręcznej poprawy"></figure>
+<p>Poprawione klatki mają żółtą kreskę na osi czasu. Jeśli później zmienisz szkielet, kamerę lub efekty, program nie nadpisze poprawki. Zapyta, czy ją zostawić, czy usunąć.</p>
+
+<h2 id="efekty">Efekty i światło</h2>
+<figure><img src="img/efekty.webp" width="1280" height="800" loading="lazy" alt="Panel Efekty i światło z poświatą wokół kapibary"></figure>
+<p>Efekty nie zmieniają Twojego rysunku. Każdy możesz wyłączyć ikoną oka albo usunąć. W polu <b>Działa na</b> wybierz postać 3D, cały obraz lub jedną warstwę.</p>
+<div class="tab"><table><tr><th>Efekt</th><th>Co robi</th></tr><tr><td>Światło</td><td>Rozjaśnia postać z wybranego kierunku. Mniej odcieni daje mocniejszy, komiksowy efekt.</td></tr><tr><td>Cień</td><td>Dodaje cień przesunięty o kilka pikseli.</td></tr><tr><td>Poświata</td><td>Otacza rysunek świecącą obwódką.</td></tr><tr><td>Rozjaśniona krawędź</td><td>Dodaje jasną linię z jednej strony.</td></tr><tr><td>Korekcja kolorów</td><td>Zmienia odcień, nasycenie, jasność i kontrast.</td></tr><tr><td>Ograniczona paleta</td><td>Zamienia kolory na najbliższe z palety.</td></tr><tr><td>Dithering</td><td>Zmniejsza liczbę odcieni i miesza je w kropki.</td></tr></table></div>
+<p>Kolejność ma znaczenie i zmienisz ją strzałkami. <b>Pokazuj efekty w edytorze 2D</b> wyłącza je tylko na czas rysowania. Eksport zawsze zawiera włączone efekty.</p>
+
+<h2 id="eksport">Eksport</h2>
+<figure><img src="img/eksport.webp" width="1280" height="800" loading="lazy" alt="Tryb Eksport z arkuszem klatek chodu"></figure>
+<p>Wybierz <b>Animację 2D</b> lub <b>Klipy postaci</b>, a potem rodzaj pliku.</p>
+<div class="tab"><table><tr><th>Plik</th><th>Kiedy wybrać</th></tr><tr><td>GIF</td><td>Gdy chcesz wysłać animację znajomym. Ustaw skalę 4× lub większą, bo pixel art jest mały.</td></tr><tr><td>Arkusz PNG i JSON</td><td>Do gry. Wszystkie klatki są w jednym obrazku, a plik JSON opisuje ich położenie, czas i nazwy klipów.</td></tr><tr><td>Sekwencja PNG</td><td>Każda klatka jako osobny plik, na przykład do montażu filmu.</td></tr><tr><td>Bieżąca klatka PNG</td><td>Pojedynczy obrazek.</td></tr></table></div>
+<p>W układzie arkusza ustawisz liczbę kolumn, skalę, odstęp, margines i rozmiar komórki. Zero oznacza, że program dobierze wartość sam. <b>Kontrola przed eksportem</b> ostrzega o pustych i uciętych klatkach oraz zbyt dużym arkuszu.</p>
+<div class="note"><p>GIF nie obsługuje półprzezroczystości. Poświatę i miękki cień zachowa tylko PNG.</p></div>
+
+<h2 id="pliki">Zapis i pliki</h2>
+<ul><li><kbd>Ctrl+S</kbd> zapisuje projekt do pliku <b>.kapixel</b>. Są w nim warstwy, klatki, szkielet, klipy i ustawienia.</li><li><b>Autozapis</b> przechowuje ostatnio otwarty projekt w tej przeglądarce lub w programie. Chroni przed przypadkowym zamknięciem, ale nie zastępuje pliku. Wyczyszczenie danych przeglądarki go usuwa.</li><li>Projekt, obraz lub paletę możesz też po prostu przeciągnąć na okno programu.</li><li>Starsze projekty otwierają się w nowszej wersji bez dodatkowych kroków.</li></ul>
+<p>Twoje rysunki nie są nigdzie wysyłane. Wszystko dzieje się na Twoim urządzeniu.</p>
+
+<h2 id="panele">Panele i układy</h2>
+<figure><img src="img/film-panele.webp" width="960" height="600" loading="lazy" alt="Nagranie: przeciąganie panelu Podgląd obok płótna"><figcaption>Przeciągnij kartę panelu. Zielone pole pokazuje, gdzie się przypnie.</figcaption></figure>
+<ul><li>Upuść kartę przy krawędzi, aby przypiąć panel, albo na innej karcie, aby je połączyć.</li><li>Przeciągnij granicę między panelami, aby zmienić ich rozmiar.</li><li>Menu <b>Układ</b> otwiera zamknięte panele, zapisuje własny układ pod nazwą i przywraca domyślny.</li><li>Każdy tryb pamięta swój układ osobno.</li></ul>
+<figure><img src="img/menu-uklad.webp" width="1280" height="800" loading="lazy" alt="Menu Układ z listą paneli"></figure>
+
+<h2 id="skroty">Skróty klawiszowe</h2>
+<p>Wszystkie skróty zmienisz w menu <b>Widok → Skróty klawiszowe</b>. Kliknij skrót i naciśnij nową kombinację. Jeśli była zajęta, program przeniesie ją i powie, któremu poleceniu ją zabrał. Na Macu zamiast <kbd>Ctrl</kbd> używaj <kbd>⌘</kbd>.</p>
+<figure><img src="img/skroty.webp" width="1280" height="800" loading="lazy" alt="Okno zmiany skrótów klawiszowych"></figure>
+<div class="tab"><table><tr><th>Skrót</th><th>Polecenie</th></tr><tr><td><kbd>Ctrl+K</kbd></td><td>Wyszukiwarka poleceń</td></tr><tr><td><kbd>Ctrl+S</kbd> <kbd>Ctrl+O</kbd></td><td>Zapisz, otwórz projekt</td></tr><tr><td><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></td><td>Cofnij, ponów</td></tr><tr><td><kbd>Ctrl+A</kbd> <kbd>Ctrl+D</kbd></td><td>Zaznacz wszystko, usuń zaznaczenie</td></tr><tr><td><kbd>Alt+1</kbd> do <kbd>Alt+5</kbd></td><td>Tryby pracy</td></tr><tr><td><kbd>Enter</kbd></td><td>Odtwórz lub zatrzymaj</td></tr><tr><td><kbd>Ctrl+E</kbd></td><td>Eksport</td></tr><tr><td><kbd>F11</kbd></td><td>Pełny ekran</td></tr><tr><td><kbd>F1</kbd></td><td>Ta instrukcja</td></tr></table></div>
+
+<h2 id="problemy">Gdy coś nie działa</h2>
+<h3>Nie mogę rysować</h3><p>Sprawdź, czy warstwa nie jest ukryta lub zablokowana i czy nie masz aktywnego zaznaczenia. Zaznaczenie usuniesz klawiszami <kbd>Ctrl+D</kbd>.</p>
+<h3>Noga porusza się razem z brzuchem</h3><p>Staw leży za wysoko lub za nisko. Przesuń go w trybie Szkielet. Jeśli to nie wystarczy, użyj narzędzi <b>Dodaj do maski</b> i <b>Usuń z maski</b>.</p>
+<h3>Postać idzie tyłem</h3><p>Gotowe ruchy zakładają, że postać patrzy w prawo. Odbij rysunek poleceniem <b>Obraz → Odbij obraz w poziomie</b>, utwórz postać, a gotową animację odbij po wstawieniu do animacji 2D.</p>
+<h3>Przy gwałtownym ruchu widać lukę</h3><p>Zatrzymaj animację na tej klatce i kliknij <b>Dopracuj klatkę</b>.</p>
+<h3>Postać jest ucięta</h3><p>Zwiększ szerokość lub wysokość w sekcji <b>Filtry i kamera → Klatka wynikowa</b>.</p>
+<h3>Zniknął panel</h3><p>Otwórz go w menu <b>Układ</b> albo wybierz tam <b>Przywróć domyślny układ</b>.</p>
+<footer>© 2026 <a href="https://cappysoft.pl">CappySoft.pl</a></footer>
+</main></div></body></html>

@@ -14,6 +14,8 @@ export interface Segment {
   pixels: Pixels;
   /** Mapa głębi: połowa grubości każdego piksela, 0 = płaski. */
   depth: Uint8Array;
+  /** Zapas pod sąsiednią częścią: widać go dopiero, gdy ruch odsłoni lukę. */
+  under?: Uint8Array;
 }
 export interface Bone {
   id: string; name: string; parentId: string | null;
@@ -33,13 +35,20 @@ export interface Clip {
   id: string; name: string; category: string; length: number; fps: number; loop: boolean;
   tracks: Record<string, Key[]>; overrides: Record<number, PixelOverride>;
 }
+export type Style = 'none' | 'c16' | 'c8' | 'c4' | 'handheld' | 'mono' | 'sepia';
 export interface Camera {
   yaw: number; pitch: number; zoom: number; persp: number; panX: number; panY: number;
   mode: '2.5d' | 'full'; outW: number; outH: number; snapDeg: number; outline: boolean; outlineColor: string; shade: boolean;
+  /** Filtry pixel-art: czysty obrót, łączenie stawów, kolory z rysunku, usuwanie zabłąkanych pikseli, styl. */
+  clean: boolean; joints: boolean; ownColors: boolean; tidy: boolean; style: Style;
 }
 export interface Character {
   source: { w: number; h: number; pixels: Pixels } | null;
   segments: Segment[]; bones: Bone[]; controls: IKControl[]; clips: Clip[];
+  /** Części są wycinane automatycznie według kości, dopóki użytkownik nie zmieni ich ręcznie. */
+  auto: boolean;
+  /** Klatka i warstwy, z których powstała postać. */
+  link: { frameId: string; layerIds: string[] } | null;
 }
 export type EffectType = 'light' | 'shadow' | 'glow' | 'highlight' | 'color' | 'palette' | 'dither';
 /** target: 'character', '*' (cały obraz 2D) albo id warstwy. */

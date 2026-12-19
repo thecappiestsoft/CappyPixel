@@ -663,4 +663,94 @@ Gotowe | Done
 Zmień język na polski | Zmień język na polski
 {0} ({1}) | {0} ({1})
 {0} ({1}). {2} | {0} ({1}). {2}
+16 kolorów | 16 colors
+8 kolorów | 8 colors
+4 kolory | 4 colors
+Jak na rysunku | Same as the drawing
+Stara konsolka (zielony) | Old handheld (green)
+Czarno-biały | Black and white
+Filtry pixel-art | Pixel art filters
+Przywróć filtry: jak na rysunku | Reset filters: same as the drawing
+Styl | Style
+Czysty obrót pikseli | Clean pixel rotation
+Obraca części bez poszarpanych krawędzi | Rotates parts without jagged edges
+Ukryj linie w stawach | Hide lines at joints
+Kontur jednej części nie przecina drugiej tam, gdzie się łączą | The outline of one part does not cross the other where they meet
+Tylko kolory z rysunku | Only colors from the drawing
+Światło i cieniowanie używają najbliższych kolorów Twojego rysunku | Light and shading use the closest colors in your drawing
+Usuń zabłąkane piksele | Remove stray pixels
+Zamienia pojedyncze obce piksele na kolor otoczenia | Replaces single odd pixels with the surrounding color
+Filtry i kamera | Filters and camera
+Ekran startowy | Start screen
+Projekt przykładowy: Kapi krok po kroku | Sample project: Kapi step by step
+Kapi krok po kroku | Kapi step by step
+Wstaw klip do animacji 2D | Insert clip into the 2D animation
+Klip w animacji 2D | Clip in the 2D animation
+Klip jest na nowej warstwie. Warstwy z rysunkiem postaci ukryłem, żeby się nie nakładały. | The clip is on a new layer. The layers with the character drawing are hidden so they do not overlap.
+Klip jest na nowej warstwie. | The clip is on a new layer.
+Zaktualizuj postać z rysunku | Update the character from the drawing
+Zaktualizuj postać | Update character
+Aktualizacja postaci | Character update
+Postać ma już nowy wygląd. Szkielet i ruchy zostały bez zmian. | The character has its new look. The skeleton and motions are unchanged.
+Rysunek zmienił się od czasu utworzenia postaci. | The drawing has changed since the character was created.
+Nowa postać | New character
+Obecny szkielet, części i klipy zostaną zastąpione. Możesz to cofnąć. | The current skeleton, parts and clips will be replaced. You can undo this.
+Pomoc | Help
+Instrukcja | User guide
+Przewodnik | Guide
+Przewodnik: ożyw postać | Guide: bring a character to life
+Przewodnik: animacja klatka po klatce | Guide: frame-by-frame animation
+Nie ma jeszcze postaci. Narysuj ją w trybie Rysowanie, a potem wybierz, kogo przedstawia. | There is no character yet. Draw one in Drawing mode, then choose what it shows.
+Przejdź do rysowania | Go to drawing
+Więcej narzędzi | More tools
+Mniej narzędzi | Fewer tools
+Ręczne wycinanie części, nowe kości i malowanie głębi | Manual part cutting, new bones and depth painting
+Wycinaj części automatycznie | Cut parts automatically
+Po przesunięciu stawu części wycinają się na nowo. Ręczna zmiana części wyłącza tę opcję. | After a joint moves, the parts are cut again. Changing a part by hand turns this off.
+Ręczne części | Manual parts
+Tu ożyje Twoja postać. Najpierw narysuj ją w trybie Rysowanie i wybierz szkielet. | Your character will come to life here. First draw it in Drawing mode and choose a skeleton.
+Poprowadź mnie | Guide me
+Narysuj | Draw
+Narysuj całą postać na płótnie, najlepiej z boku i patrzącą w prawo. Zostaw odstęp między nogami. Możesz też wczytać gotowy obraz. | Draw the whole character on the canvas, ideally from the side and facing right. Leave a gap between the legs. You can also load an image.
+Wczytaj obraz | Load image
+Rysunek gotowy | Drawing ready
+Wybierz szkielet | Choose a skeleton
+Kogo narysowałeś? Program doda kości i sam podzieli rysunek na części. Twój rysunek zostanie bez zmian. | What did you draw? Kapixel adds the bones and splits the drawing into parts. Your drawing stays unchanged.
+Człowiek | Person
+Człowiek z dużą głową | Person with a big head
+Zwierzę na czterech łapach | Four-legged animal
+Ustaw stawy | Place the joints
+Przeciągnij białe punkty tak, aby leżały na stawach: kolanach, łokciach i szyi. Kolorowe części wytną się na nowo same. | Drag the white points onto the joints: knees, elbows and neck. The colored parts are cut again automatically.
+Stawy na miejscu | Joints in place
+Dodaj ruch | Add motion
+Wybierz gotowy ruch. Możesz go potem zmienić, przeciągając kości postaci. | Choose a ready-made motion. You can change it later by dragging the character's bones.
+Ruch gotowy | Motion ready
+Użyj animacji | Use the animation
+Wstaw ruch jako klatki na Oś czasu 2D, żeby dorysować tło, albo zapisz go do pliku. | Insert the motion as frames on the 2D timeline to draw a background, or save it to a file.
+Wstaw do animacji 2D | Insert into 2D animation
+Przejdź do eksportu | Go to export
+Narysuj pierwszą klatkę | Draw the first frame
+Narysuj obrazek na płótnie. To pierwsza klatka animacji. | Draw a picture on the canvas. It is the first frame of the animation.
+Klatka gotowa | Frame ready
+Dodaj kolejne | Add more
+Powiel klatkę i zmień w niej coś małego, na przykład przesuń nogę. Powtarzaj. Poprzednia klatka prześwituje na czerwono. | Duplicate the frame and change something small, such as moving a leg. Repeat. The previous frame shows through in red.
+Powiel klatkę | Duplicate frame
+Mam już klatki | I have my frames
+Sprawdź ruch. Tempo zmienisz polem FPS na Osi czasu 2D. | Check the motion. Change the speed with the FPS field on the 2D timeline.
+Wybierz GIF, jeśli chcesz komuś wysłać animację, albo arkusz PNG do gry. | Choose GIF to send the animation to someone, or a PNG sheet for a game.
+Wróć do tego kroku | Return to this step
+Zamknij przewodnik | Close guide
+Ożyw postać | Bring a character to life
+Rysujesz jedną postać, a program ją animuje: chód, bieg, skok. | You draw one character and Kapixel animates it: walk, run, jump.
+Animacja klatka po klatce | Frame-by-frame animation
+Rysujesz każdą klatkę osobno. Najprostszy sposób na krótki GIF. | You draw every frame yourself. The simplest way to a short GIF.
+Sam rysunek | Just a drawing
+Puste płótno, bez przewodnika. | A blank canvas, no guide.
+Co chcesz zrobić? | What do you want to do?
+Przewodnik u góry ekranu poprowadzi Cię krok po kroku. | The guide at the top of the screen leads you step by step.
+Zobacz, jak to działa | See how it works
+Gotowy rysunek kapibary. Przechodzisz cały proces: szkielet, stawy, ruch, eksport. | A finished capybara drawing. You go through the whole process: skeleton, joints, motion, export.
+Skończony projekt: animowana scenka i postać z sześcioma ruchami. | A finished project: an animated scene and a character with six motions.
+Otwórz projekt z pliku | Open a project file
+Wróć do bieżącego projektu | Back to the current project
 `;

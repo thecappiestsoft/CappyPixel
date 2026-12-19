@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { DockviewReact, type IDockviewPanelHeaderProps } from 'dockview-react';
-import { Bone, Box, Check as CheckI, Download, Film, LayoutDashboard, Moon, Pencil, Redo2, Search, Sun, Trash2, Undo2, X, type LucideIcon } from 'lucide-react';
+import { Bone, Box, Check as CheckI, Download, Film, Moon, Pencil, Redo2, Search, Sun, Trash2, Undo2, X, type LucideIcon } from 'lucide-react';
 import { COMMANDS, go, keysOf, onKey, openFile, type Command } from '../actions';
 import { deserialize, serialize } from '../core/project';
 import { tr } from '../i18n/tr';
@@ -8,6 +8,7 @@ import { currentClip, get, openProject, savePref, set, switchLang, toast, useSto
 import { ToolOptions } from '../panels/DrawPanels';
 import { attach, deleteLayout, isOpen, PANELS, resetLayout, savedLayouts, saveLayout, togglePanel, useLayout, WORKSPACES } from './dock';
 import { Btn, CmdBtn } from './bits';
+import { GuideBar, StaleBar, StartScreen } from './Guide';
 import { Shortcuts } from './Shortcuts';
 
 const WS_ICON: Record<Workspace, LucideIcon> = { draw: Pencil, animate: Film, rig: Bone, motion: Box, export: Download };
@@ -51,7 +52,7 @@ function usePlayback() {
 }
 
 const Tab = ({ api }: IDockviewPanelHeaderProps) => { useStore((s) => s.lang); const title = PANELS[api.id]?.title ?? api.title; return <div className="tab" title="Przeciągnij, aby przenieść panel">{title}<button type="button" aria-label={`Zamknij panel ${title}`} title="Zamknij panel" onPointerDown={(e) => e.stopPropagation()} onClick={() => api.close()}><X size={13} aria-hidden /></button></div>; };
-const MENUS = ['Plik', 'Edycja', 'Obraz', 'Animacja', 'Postać', 'Widok'];
+const MENUS = ['Plik', 'Edycja', 'Obraz', 'Animacja', 'Postać', 'Widok', 'Pomoc'];
 function Menus() {
   const [open, setOpen] = useState<string | null>(null), ref = useRef<HTMLElement>(null), [, force] = useState(0);
   useEffect(() => { if (!open) return; const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(null); }; addEventListener('pointerdown', f, true); addEventListener('keydown', f); return () => { removeEventListener('pointerdown', f, true); removeEventListener('keydown', f); }; }, [open]);
@@ -78,6 +79,7 @@ export function App() {
   useAutosave(); usePlayback();
   const s = useStore(), p = s.project, w = s.edit ? `${p.camera.outW} × ${p.camera.outH}` : `${p.width} × ${p.height}`;
   useEffect(() => { document.documentElement.dataset.theme = s.theme; document.documentElement.lang = s.lang; savePref('theme', s.theme); }, [s.theme]);
+  useEffect(() => { if (!s.start) savePref('hint', 1); }, [s.start]);
   useEffect(() => { document.title = `${s.dirty ? '• ' : ''}${p.name} – Kapixel`; }, [s.dirty, p.name]);
   useEffect(() => { addEventListener('keydown', onKey); return () => removeEventListener('keydown', onKey); }, []);
   const theme = useMemo(() => ({ name: 'kapixel', className: 'dockview-theme-kapixel', gap: 6, colorScheme: s.theme, dndTabIndicator: 'line' as const }), [s.theme]);
@@ -85,15 +87,10 @@ export function App() {
     <header className="top"><img src="./icon.svg" width={30} height={30} alt="" /><h1>Kapixel</h1><Menus /><span className="seg"><CmdBtn id="undo" icon={Undo2} disabled={!s.past.length && !s.lifted} /><CmdBtn id="redo" icon={Redo2} disabled={!s.future.length} /></span>
       <button type="button" className="find" onClick={() => set({ palette: true })}><Search size={15} aria-hidden /><span>Szukaj polecenia</span><kbd>{keysOf('cmd')}</kbd></button><button type="button" className="btn lang" lang={s.lang === 'pl' ? 'en' : 'pl'} title={s.lang === 'pl' ? 'Switch to English' : 'Zmień język na polski'} onClick={() => switchLang(s.lang === 'pl' ? 'en' : 'pl')}><span>{s.lang === 'pl' ? 'EN' : 'PL'}</span></button><Btn icon={s.theme === 'dark' ? Sun : Moon} label={s.theme === 'dark' ? 'Jasny motyw' : 'Ciemny motyw'} onClick={() => set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} /></header>
     <div className="modes"><div className="tabs" role="tablist" aria-label="Tryb pracy">{WORKSPACES.map(([id, n], i) => { const I = WS_ICON[id]; return <button type="button" key={id} role="tab" aria-selected={s.workspace === id} title={`${n} (${keysOf(`w${i + 1}`)})`} onClick={() => go(id)}><I size={17} aria-hidden /><span>{n}</span></button>; })}</div>{(s.workspace === 'draw' || s.workspace === 'animate') && <ToolOptions />}</div>
+    <GuideBar /><StaleBar />
     <main><DockviewReact components={components} defaultTabComponent={Tab} theme={theme} onReady={(e) => attach(e.api)} /></main>
     <footer className="status"><span title="Nazwa projektu"><span data-raw>{p.name}</span>{s.dirty ? ' (niezapisany w pliku)' : ''}</span><span>{w} px</span>{s.cursor && <span>X {s.cursor[0]}, Y {s.cursor[1]}</span>}<span className={s.saved === 'error' ? 'bad' : ''}>{s.saved === 'ok' ? 'Autozapis gotowy' : s.saved === 'saving' ? 'Autozapis…' : 'Autozapis nie działa, zapisz projekt do pliku'}</span><a href="https://cappysoft.pl" target="_blank" rel="noopener">© 2026 CappySoft.pl</a></footer>
     <div className="toasts" role="status">{s.toasts.map((t) => <div key={t.id} className={t.kind}>{t.text}</div>)}</div>
     {s.palette && <CommandPalette />}{s.shortcuts && <Shortcuts />}{s.dialog && <DialogBox key={s.dialog.title} />}
-    <LayoutHint /></div>;
-}
-/** Jednorazowa podpowiedź o przestawianiu paneli. */
-function LayoutHint() {
-  const [on, setOn] = useState(() => { try { return !localStorage.getItem('kapixel.hint'); } catch { return false; } });
-  if (!on) return null;
-  return <aside className="tip"><LayoutDashboard size={20} aria-hidden /><div><b>Ułóż panele po swojemu</b><p>Przeciągnij kartę panelu do krawędzi, aby go przypiąć, albo na inną kartę, aby je połączyć. Zamknięte panele otworzysz w menu Układ.</p></div><span><Btn label="Zobacz kapibary" text onClick={() => { savePref('hint', 1); setOn(false); void COMMANDS.find((c) => c.id === 'sample')!.run(); }} /><Btn label="Zaczynam rysować" text kind="main" onClick={() => { savePref('hint', 1); setOn(false); }} /></span></aside>;
+    {s.start && <StartScreen />}</div>;
 }

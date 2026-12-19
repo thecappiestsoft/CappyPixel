@@ -4,6 +4,7 @@ import { celKey, getCel, newProject, uid } from './core/project';
 import { blank, clone, drawFloating, hash, hexToRgba, outline, quantize, type Floating } from './core/raster';
 import { setLang, tr, type Lang } from './i18n/tr';
 import { applyEffects } from './core/effects';
+import { applyStyle, inspect, sourceColors, tidy, toColors } from './core/filters';
 import { renderCharacter, type View } from './core/render3d';
 import { mergePose, sampleClip, setKey } from './core/rig';
 
@@ -31,6 +32,8 @@ export interface State {
   edit: { clipId: string; frame: number } | null;
   exportSource: '2d' | 'clips'; exportClips: string[] | null;
   dialog: Dialog | null; palette: boolean; shortcuts: boolean;
+  /** Przewodnik: wybrana ścieżka i krok. start = ekran startowy. */
+  guide: 'character' | 'frames' | null; guideStep: number; start: boolean; moreTools: boolean;
   /** Skróty zmienione przez użytkownika: id polecenia → kombinacja, pusty tekst = brak skrótu. */
   keymap: Record<string, string>; toasts: { id: string; text: string; kind: 'ok' | 'error' }[];
 }
@@ -50,7 +53,7 @@ export const useStore = create<State>()(() => ({
   onion: { on: false, prev: 1, next: 1, opacity: 0.35 }, playing: null,
   rigTool: 'select', rigBrush: 2, depthValue: 2, segId: null, rigSel: null, showSegments: true,
   clipId: null, time: 0, pose: {}, autoKey: true, overlay: true, dragMode: 'pose', free: { on: false, yaw: 30, pitch: 12 }, keySel: null, poseClip: null,
-  edit: null, exportSource: '2d', exportClips: null, dialog: null, palette: false, shortcuts: false, keymap: pref<Record<string, string>>('keymap', {}), toasts: [],
+  edit: null, exportSource: '2d', exportClips: null, dialog: null, palette: false, shortcuts: false, guide: null, guideStep: 0, start: !pref('hint', 0), moreTools: false, keymap: pref<Record<string, string>>('keymap', {}), toasts: [],
 }));
 export const get = useStore.getState;
 export const set = useStore.setState;
@@ -145,14 +148,26 @@ export const srcSize = (p: Project): [number, number] => [p.character.source?.w 
 export function renderPose(p: Project, pose: Pose, view: View = p.camera): Pixels {
   const c = p.camera, [w, h] = srcSize(p);
   const W = view.outW, H = view.outH, pal = p.palette.colors.map(hexToRgba), fx = p.effects.filter((e) => e.on && e.target === 'character'), depth = new Float32Array(W * H);
-  let px = renderCharacter(p.character, pose, w, h, view, { snapDeg: c.snapDeg, shade: c.shade, depth });
+  let px = renderCharacter(p.character, pose, w, h, view, { snapDeg: c.snapDeg, shade: c.shade, depth, clean: c.clean, joints: c.joints });
   // światło przed konturem, żeby kontur zachował swój kolor; reszta po nim, żeby obejmowała całą sylwetkę
   px = applyEffects(px, W, H, fx.filter((e) => e.type === 'light'), pal, depth);
+  if (c.ownColors) px = toColors(px, sourceColors(p.character, w, h));
+  if (c.tidy) px = tidy(px, W, H, inspect(p.character, w, h).lonely);
   if (c.outline) px = outline(px, W, H, hexToRgba(c.outlineColor));
   px = applyEffects(px, W, H, fx.filter((e) => e.type !== 'light'), pal);
+  px = applyStyle(px, c.style, p.character, w, h);
   return p.palette.locked ? quantize(px, W, pal, false) : px;
 }
-export const renderClip = (p: Project, clip: Clip, frame: number) => renderPose(p, sampleClip(clip, frame));
+const frames = new WeakMap<Clip['tracks'], { deps: unknown[]; list: Map<number, Pixels> }>();
+/** Klatka klipu. Gotowe klatki są zapamiętywane, więc odtwarzanie nie liczy ich od nowa. */
+export function renderClip(p: Project, clip: Clip, frame: number): Pixels {
+  const c = p.character, deps = [c.segments, c.bones, c.controls, p.camera, p.effects, p.palette];
+  let e = frames.get(clip.tracks);
+  if (!e || e.deps.some((d, i) => d !== deps[i])) frames.set(clip.tracks, (e = { deps, list: new Map() }));
+  let px = e.list.get(frame);
+  if (!px) e.list.set(frame, (px = renderPose(p, sampleClip(clip, frame))));
+  return px;
+}
 /** Zmienia pozę: z automatycznymi kluczami zapisuje w klipie, bez nich tylko podgląda. */
 export function applyPose(changes: Record<string, AnyPose>, label = 'Poza') {
   const s = get();

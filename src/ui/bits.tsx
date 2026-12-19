@@ -20,7 +20,8 @@ export function Slider({ label, value, onChange, min = 0, max = 100, step = 1, u
 }
 export const Check = ({ label, value, onChange, title }: { label: string; value: boolean; onChange: (v: boolean) => void; title?: string }) => <label className="check" title={title}><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>;
 export function Select<T extends string>({ label, value, options, onChange, hide }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void; hide?: boolean }) { return <label className="sel">{!hide && <span>{label}</span>}<select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>; }
-export const Sec = ({ title, children, side }: { title: string; children: ReactNode; side?: ReactNode }) => <section className="sec"><header><h3>{title}</h3>{side}</header>{children}</section>;
+/** fold: rzadziej używane ustawienia, domyślnie zwinięte. */
+export const Sec = ({ title, children, side, fold }: { title: string; children: ReactNode; side?: ReactNode; fold?: boolean }) => fold ? <details className="sec"><summary>{title}</summary><div className="sec">{side}{children}</div></details> : <section className="sec"><header><h3>{title}</h3>{side}</header>{children}</section>;
 export const Empty = ({ text, children }: { text: string; children?: ReactNode }) => <div className="empty"><p>{text}</p>{children}</div>;
 
 /** Nazwa edytowana w miejscu: dwuklik lub F2. */

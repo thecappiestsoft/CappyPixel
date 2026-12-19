@@ -9,10 +9,17 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 function open() {
   const w = new BrowserWindow({ width: 1440, height: 900, minWidth: 900, minHeight: 600, backgroundColor: '#171920', autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
   if (process.platform !== 'darwin') w.setMenu(null); // na Macu menu systemowe obsługuje Cmd+Q i schowek
-  w.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; });
-  w.webContents.on('will-navigate', (e) => e.preventDefault());
   w.loadURL('app://kapixel/index.html');
 }
+// linki https otwiera przeglądarka, a instrukcja (app://) dostaje własne okno
+app.on('web-contents-created', (_e, c) => {
+  c.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('app://kapixel/pomoc/')) return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 850, autoHideMenuBar: true } };
+    if (url.startsWith('https://')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  c.on('will-navigate', (e, url) => { if (url.startsWith('https://')) shell.openExternal(url); if (!url.startsWith('app://kapixel/')) e.preventDefault(); });
+});
 app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const file = path.normalize(path.join(DIST, decodeURIComponent(new URL(req.url).pathname)));

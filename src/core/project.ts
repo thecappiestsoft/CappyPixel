@@ -3,21 +3,21 @@ import { blank, blendOver, hexToRgba } from './raster';
 import { tr } from '../i18n/tr';
 import { applyEffects } from './effects';
 
-export const VERSION = 2;
+export const VERSION = 3;
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const celKey = (layerId: string, frameId: string) => `${layerId}:${frameId}`;
 export const DEFAULT_COLORS = ['#14161f', '#2c3145', '#4b5368', '#7f8aa3', '#b8c2d6', '#ffffff', '#3b2414', '#5d3a22', '#7a4f31', '#a3714b', '#b98258', '#dcae82', '#f7dcc0', '#6b1f3a', '#b5304d', '#ff5d6c', '#ff8fa3', '#8a3a1c', '#e0662f', '#ffa24a', '#ffcf5c', '#fff1a8', '#1c4a3a', '#23806c', '#2fa88c', '#7bd88a', '#c9f2a5', '#1f3a7a', '#2f6fd6', '#4fc3f7', '#4a2f8a', '#7c6cf2'];
 
 export const newLayer = (name: string): Layer => ({ id: uid(), name, visible: true, locked: false, opacity: 1, reference: false, groupId: null });
 export const newFrame = (duration = 100): Frame => ({ id: uid(), duration });
-export const newCamera = (w: number, h: number): Camera => ({ yaw: 0, pitch: 0, zoom: 1, persp: 0, panX: 0, panY: 0, mode: '2.5d', outW: w, outH: h, snapDeg: 0, outline: false, outlineColor: '#14161f', shade: true });
+export const newCamera = (w: number, h: number): Camera => ({ yaw: 0, pitch: 0, zoom: 1, persp: 0, panX: 0, panY: 0, mode: '2.5d', outW: w, outH: h, snapDeg: 0, outline: false, outlineColor: '#14161f', shade: true, clean: true, joints: true, ownColors: true, tidy: true, style: 'none' });
 export const newClip = (name: string, category = 'własny', length = 24): Clip => ({ id: uid(), name, category, length, fps: 12, loop: true, tracks: {}, overrides: {} });
 
 export function newProject(name: string, width: number, height: number): Project {
   return {
     version: VERSION, name, width, height, groups: [], layers: [newLayer(tr('Warstwa 1'))], frames: [newFrame()], cels: {},
     palette: { name: 'Kapixel 32', colors: [...DEFAULT_COLORS], locked: false }, loop: true, range: null,
-    character: { source: null, segments: [], bones: [], controls: [], clips: [] },
+    character: { source: null, segments: [], bones: [], controls: [], clips: [], auto: false, link: null },
     camera: newCamera(width, height), effects: [], exportProfile: { columns: 0, padding: 0, margin: 0, scale: 1, cellW: 0, cellH: 0 },
   };
 }
@@ -52,6 +52,7 @@ type Raw = Record<string, unknown> & { version: number };
 /** Migracje: klucz = wersja pliku, którą funkcja podnosi o 1. */
 const MIGRATIONS: Record<number, (r: Raw) => Raw> = {
   1: (r) => ({ ...r, effects: [] }),
+  2: (r) => ({ ...r, character: { ...(r.character as object), auto: false, link: null }, camera: { ...(r.camera as object), clean: true, joints: true, ownColors: true, tidy: true, style: 'none' } }),
 };
 
 export async function deserialize(data: Uint8Array<ArrayBuffer>): Promise<Project> {

@@ -47,7 +47,7 @@ export function capybara({ w, h, x: ox, y: oy, scale: s, fruit }: Options): Char
   const bones = order.map((role): Bone => { const q = parts.find((v) => v.role === role)!, [x, y, tx, ty] = q.bone; return { id: ids[role], name: trName(q.name), role, parentId: q.parent ? ids[q.parent] : null, x: ox + x * s, y: oy + y * s, tx: ox + tx * s, ty: oy + ty * s, min: -180, max: 180 }; });
   const controls = ['L', 'P'].flatMap((d): IKControl[] => [{ id: uid(), name: trName(`IK tylna.${d}`), boneId: ids[`legL${d}`], bend: 1, pinned: true }, { id: uid(), name: trName(`IK przednia.${d}`), boneId: ids[`armL${d}`], bend: 1, pinned: true }]);
   const segments = parts.map((q) => ({ ...newSegment(trName(q.name), w, h, q.px), boneId: ids[q.role], z: q.z, depth: roundDepth(q.px, w, h, Math.max(1, Math.round(q.depth * s))) }));
-  const ch: Character = { source: null, segments, bones, controls, clips: [] };
+  const ch: Character = { source: null, segments, bones, controls, clips: [], auto: false, link: null };
   ch.source = { w, h, pixels: blank(w, h) };
   for (const q of segments) blendOver(ch.source.pixels, q.pixels);
   ch.clips = [...['walk', 'run', 'idle'].map((k) => presetClip(k, ch)!), graze(ch, s), hop(ch, s), presetClip('turn', ch)!];
@@ -91,15 +91,15 @@ export function capybaraProject(): Project {
   const shore = (x: number) => SHORE + Math.round(Math.sin(x / 11) * 1.5);
   const pond = paint((x, y) => (y < shore(x) ? null : y === shore(x) ? '#dcae82' : y === shore(x) + 1 ? '#a3714b' : y < 68 ? '#2fa3c4' : '#2787b0'));
   const big = capybara({ w: W, h: H, x: 6, y: 16, scale: 1 }), kid = capybara({ w: 48, h: 40, x: 12, y: 12, scale: 0.6 }), bather = capybara({ w: W, h: H, x: 74, y: 44, scale: 0.95, fruit: true });
-  const view = (w: number, h: number, panX = 0) => ({ ...newCamera(w, h), panX }), eat = big.clips.find((c) => c.name === tr('Skubanie trawy'))!, walk = kid.clips[0];
+  const view = (w: number, h: number) => newCamera(w, h), look = { clean: true, joints: true }, eat = big.clips.find((c) => c.name === tr('Skubanie trawy'))!, walk = kid.clips[0];
   for (let f = 0; f < FRAMES; f++) {
     put(0, f, sky); put(3, f, pond);
-    put(1, f, renderCharacter(big, sampleClip(eat, f), W, H, view(W, H)));
+    put(1, f, renderCharacter(big, sampleClip(eat, f), W, H, view(W, H), look));
     // maluch przechodzi całą scenę w jednej pętli: wchodzi z lewej i wychodzi z prawej
-    const small = renderCharacter(kid, sampleClip(walk, f % walk.length), 48, 40, view(48, 40)), at = Math.round(-40 + (f * (W + 40)) / FRAMES), o = blank(W, H);
+    const small = renderCharacter(kid, sampleClip(walk, f % walk.length), 48, 40, view(48, 40), look), at = Math.round(-40 + (f * (W + 40)) / FRAMES), o = blank(W, H);
     for (let y = 0; y < 40; y++) for (let x = 0; x < 48; x++) { const X = x + at, Y = y + 19, i = (y * 48 + x) * 4; if (X >= 0 && X < W && small[i + 3]) o.set(small.subarray(i, i + 4), (Y * W + X) * 4); }
     put(2, f, o);
-    const a = (f / FRAMES) * 2 * Math.PI, bob = Math.round(Math.sin(a)), swim = renderCharacter(bather, { [bather.bones[0].id]: { y: bob }, [bather.bones[2].id]: { rz: Math.round(Math.sin(a) * 2) } }, W, H, view(W, H)), line = 66;
+    const a = (f / FRAMES) * 2 * Math.PI, bob = Math.round(Math.sin(a)), swim = renderCharacter(bather, { [bather.bones[0].id]: { y: bob }, [bather.bones[2].id]: { rz: Math.round(Math.sin(a) * 2) } }, W, H, view(W, H), look), line = 66;
     swim.fill(0, line * W * 4); put(4, f, swim);
     const step = Math.floor(f / 3) % 4; // fale mają okres 4 kroków, więc pętla się domyka
     put(5, f, paint((x, y) => {
@@ -110,6 +110,13 @@ export function capybaraProject(): Project {
   }
   p.character = capybara({ w: 64, h: 56, x: 10, y: 14, scale: 1 });
   p.camera = newCamera(80, 72);
-  p.effects = [newEffect('light', 'character'), { ...newEffect('shadow', layers[1].id), v: { x: 3, y: 2, opacity: 30 } }];
+  p.effects = [{ ...newEffect('shadow', layers[1].id), v: { x: 3, y: 2, opacity: 30 } }];
+  return p;
+}
+/** Sam rysunek Kapi na jednej warstwie: punkt wyjścia do przejścia całego procesu. */
+export function kapiDrawing(): Project {
+  const w = 64, h = 56, p = newProject(tr('Kapi krok po kroku'), w, h), l = newLayer('Kapi');
+  p.layers = [l];
+  p.cels[celKey(l.id, p.frames[0].id)] = renderCharacter(capybara({ w, h, x: 10, y: 14, scale: 1 }), {}, w, h, newCamera(w, h), { joints: true }); // bez linii między częściami, jak w zwykłym rysunku
   return p;
 }

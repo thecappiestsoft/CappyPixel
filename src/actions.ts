@@ -4,7 +4,8 @@ import * as R from './core/raster';
 import { fromTemplate, mergePose, mirrorPose, nearestBone, presetClip, retime, setKey, TEMPLATES } from './core/rig';
 import { tr } from './i18n/tr';
 import { parsePalette } from './core/export';
-import { capybaraProject } from './core/capybaras';
+import { cutByBones, linkedPixels, refreshSource } from './core/cut';
+import { capybaraProject, kapiDrawing } from './core/capybaras';
 import { sampleProject } from './core/sample';
 import { commit, currentClip, currentPose, get, openProject, redo, renderClip, selectFrame, set, setChar, setClip, setTime, setTool, savePref, settle, srcSize, switchLang, target, toast, undo, type Field, type Tool, type Workspace } from './store';
 
@@ -134,16 +135,55 @@ export function moveFrame(id: string, d: number) { commit('Przesunięcie klatki'
 export function stepFrame(d: number) { const s = get(); if (s.workspace === 'motion') { const c = currentClip(s); if (c) setTime((s.time + d + c.length) % c.length); return; } const a = s.project.frames, i = a.findIndex((f) => f.id === s.frameId); selectFrame(a[(i + d + a.length) % a.length].id); }
 
 /* ---- postać ---- */
-export function grabSource() {
+/** Rysunek z edytora jako źródło postaci, bez warstw-szkiców i efektów. */
+function currentDrawing() {
   settle();
-  const s = get(), pixels = composite(s.project, s.frameId), apply = () => {
-    commit('Sprite źródłowy', (p) => { const old = p.character.source, keep = old && old.w === p.width && old.h === p.height; return { ...p, character: { ...(keep ? p.character : { segments: [], bones: [], controls: [], clips: [] }), source: { w: p.width, h: p.height, pixels } }, camera: keep ? p.camera : newCamera(Math.ceil(p.width * 1.25), Math.ceil(p.height * 1.25)) }; });
+  const s = get(), p = s.project, pixels = composite(p, s.frameId);
+  if (!R.bounds(pixels, p.width, p.height)) { toast('Płótno jest puste. Najpierw narysuj postać.', 'error'); return null; }
+  return { source: { w: p.width, h: p.height, pixels }, link: { frameId: s.frameId, layerIds: p.layers.filter((l) => !l.reference && l.visible).map((l) => l.id) } };
+}
+const confirmReplace = (when: boolean, title: string, text: string, ok: string, submit: () => void) => { if (when) set({ dialog: { title, text, ok, danger: true, submit } }); else submit(); };
+/** Cała droga od rysunku do postaci jednym poleceniem: źródło, kości i podział na części. */
+export function makeCharacter(key: string) {
+  const d = currentDrawing();
+  if (!d) return;
+  confirmReplace(get().project.character.bones.length > 0, 'Zastąpić postać?', 'Obecny szkielet, części i klipy zostaną zastąpione. Możesz to cofnąć.', 'Zastąp postać', () => {
+    const { w, h, pixels } = d.source;
+    commit('Nowa postać', (p) => { const ch: Character = { ...d, ...fromTemplate(key, R.bounds(pixels, w, h)!), segments: [], clips: [], auto: true }; return { ...p, character: { ...ch, segments: cutByBones(ch, w, h) }, camera: newCamera(Math.ceil(w * 1.25), Math.ceil(h * 1.25)) }; });
+    set({ rigTool: 'select', segId: null, rigSel: null, guideStep: 2 }); go('rig');
+  });
+}
+export function grabSource() {
+  const d = currentDrawing();
+  if (!d) return;
+  const c = get().project.character, resized = !!c.source && (c.source.w !== d.source.w || c.source.h !== d.source.h);
+  confirmReplace(resized && c.bones.length > 0, 'Zastąpić postać?', 'Płótno ma inny rozmiar niż obecna postać, więc segmenty, szkielet i klipy zostaną usunięte.', 'Zastąp postać', () => {
+    commit('Sprite źródłowy', (p) => c.source && !resized ? { ...p, character: { ...refreshSource(p.character, d.source.pixels, d.source.w, d.source.h), link: d.link } } : { ...p, character: { ...d, segments: [], bones: [], controls: [], clips: [], auto: false }, camera: newCamera(Math.ceil(p.width * 1.25), Math.ceil(p.height * 1.25)) });
     toast('Sprite z edytora jest teraz źródłem postaci. Rysunek w edytorze pozostaje bez zmian.');
-  };
-  if (!R.bounds(pixels, s.project.width, s.project.height)) return toast('Płótno jest puste. Najpierw narysuj postać.', 'error');
-  const old = s.project.character.source;
-  if (old && (old.w !== s.project.width || old.h !== s.project.height) && s.project.character.bones.length) set({ dialog: { title: 'Zastąpić postać?', text: 'Płótno ma inny rozmiar niż obecna postać, więc segmenty, szkielet i klipy zostaną usunięte.', ok: 'Zastąp postać', danger: true, submit: apply } });
-  else apply();
+  });
+}
+export function refreshCharacter() {
+  const px = linkedPixels(get().project), [w, h] = srcSize(get().project);
+  if (!px) return;
+  setChar('Aktualizacja postaci', (c) => refreshSource(c, px, w, h));
+  toast('Postać ma już nowy wygląd. Szkielet i ruchy zostały bez zmian.');
+}
+/** Po zmianie kości wycina części od nowa, o ile użytkownik nie poprawiał ich ręcznie. */
+export const recut = (c: Character): Character => { const [w, h] = srcSize(get().project); return c.auto && c.source ? { ...c, segments: cutByBones(c, w, h) } : c; };
+/** Wstawia klip jako nową warstwę animacji 2D, w tym samym miejscu, w którym stoi rysunek. */
+export function insertClip() {
+  settle();
+  const s = get(), c = currentClip(s);
+  if (!c) return toast('Najpierw dodaj klip.', 'error');
+  const l = newLayer(c.name), link = s.project.character.link, ms = Math.round(1000 / c.fps);
+  commit('Klip w animacji 2D', (p) => {
+    const one = p.frames.length === 1, cels = { ...p.cels }, frames = one ? Array.from({ length: c.length }, (_, i) => (i ? newFrame(ms) : { ...p.frames[0], duration: ms })) : p.frames;
+    if (one) for (const q of p.layers) { const px = p.cels[celKey(q.id, p.frames[0].id)]; if (px) for (const f of frames) cels[celKey(q.id, f.id)] = px; }
+    frames.forEach((f, i) => { const q = clipShot(p, c.id, i % c.length); cels[celKey(l.id, f.id)] = R.place(q.pixels, q.w, q.h, p.width, p.height, Math.floor((p.width - q.w) / 2), Math.floor((p.height - q.h) / 2)); });
+    return { ...p, frames, cels, range: one ? null : p.range, layers: [...p.layers.map((q) => (link?.layerIds.includes(q.id) ? { ...q, visible: false } : q)), l] };
+  });
+  set({ layerId: l.id }); go('animate'); set({ playing: '2d' });
+  toast(link ? 'Klip jest na nowej warstwie. Warstwy z rysunkiem postaci ukryłem, żeby się nie nakładały.' : 'Klip jest na nowej warstwie.');
 }
 const needSource = () => { if (get().project.character.source) return true; toast('Najpierw pobierz sprite z edytora.', 'error'); return false; };
 export function segmentsFromLayers() {
@@ -152,25 +192,23 @@ export function segmentsFromLayers() {
   if (!needSource()) return;
   if (src!.w !== p.width || src!.h !== p.height) return toast('Rozmiar płótna różni się od źródła postaci. Pobierz sprite ponownie.', 'error');
   const made = p.layers.filter((l) => !l.reference && l.visible && R.bounds(getCel(p, l.id, s.frameId), p.width, p.height)).map((l, i) => { const px = R.clone(getCel(p, l.id, s.frameId)), b = R.bounds(px, p.width, p.height)!; return { ...newSegment(l.name, p.width, p.height, px), z: i, boneId: p.character.bones.find((q) => q.name === l.name)?.id ?? nearestBone(p.character.bones, b.x + b.w / 2, b.y + b.h / 2)?.id ?? null }; });
-  setChar('Segmenty z warstw', (c) => ({ ...c, segments: [...c.segments, ...made] })); toast(`Nowe segmenty: ${made.length}`);
+  setChar('Segmenty z warstw', (c) => ({ ...c, auto: false, segments: [...c.segments, ...made] })); toast(`Nowe segmenty: ${made.length}`);
 }
 /** Pomocniczy podział: każdy piksel trafia do najbliższej kości, z zakładką przy stawach. */
 export function segmentsFromBones() {
-  const c = get().project.character, [w, h] = srcSize(get().project);
+  const c = get().project.character;
   if (!needSource()) return;
   if (!c.bones.length) return toast('Najpierw dodaj szkielet, na przykład z szablonu.', 'error');
-  const apply = () => setChar('Podział według kości', (ch) => {
-    const src = ch.source!.pixels, map = new Map(ch.bones.map((b) => [b.id, R.blank(w, h)]));
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (!src[i + 3]) continue; const px = src.subarray(i, i + 4), b = nearestBone(ch.bones, x + 0.5, y + 0.5)!; map.get(b.id)!.set(px, i); for (const q of ch.bones) if (q.id !== b.id && (q.parentId === b.id || b.parentId === q.id)) { const j = q.parentId === b.id ? q : b; if (Math.hypot(j.x - x - 0.5, j.y - y - 0.5) < 2.5) map.get(q.id)!.set(px, i); } }
-    return { ...ch, segments: ch.bones.filter((b) => R.bounds(map.get(b.id)!, w, h)).map((b) => ({ ...newSegment(b.name, w, h, map.get(b.id)!), boneId: b.id, z: /[.]L$/.test(b.name) ? 3 : /[.][PR]$/.test(b.name) ? -3 : 0 })) };
-  });
-  if (c.segments.length) set({ dialog: { title: 'Zastąpić segmenty?', text: 'Automatyczny podział usunie obecne segmenty i utworzy nowe. Możesz to cofnąć.', ok: 'Zastąp segmenty', danger: true, submit: apply } }); else apply();
+  confirmReplace(c.segments.length > 0 && !c.auto, 'Zastąpić segmenty?', 'Automatyczny podział usunie obecne segmenty i utworzy nowe. Możesz to cofnąć.', 'Zastąp segmenty', () => setChar('Podział według kości', (ch) => recut({ ...ch, auto: true })));
 }
 export function addTemplate(key: string) {
   const c = get().project.character;
-  if (!needSource()) return;
-  const [w, h] = srcSize(get().project), b = R.bounds(c.source!.pixels, w, h)!, apply = () => { setChar(`Szkielet: ${TEMPLATES[key].label}`, (ch) => { const r = fromTemplate(key, b); return { ...ch, ...r, clips: [], segments: ch.segments.map((s) => ({ ...s, boneId: r.bones.find((q) => q.name === s.name)?.id ?? null })) }; }); set({ rigTool: 'select' }); toast('Dopasuj stawy, przeciągając ich punkty na rysunku.'); };
-  if (c.bones.length) set({ dialog: { title: 'Zastąpić szkielet?', text: 'Obecny szkielet i klipy zostaną usunięte. Możesz to cofnąć.', ok: 'Zastąp szkielet', danger: true, submit: apply } }); else apply();
+  if (!c.source) return makeCharacter(key);
+  const [w, h] = srcSize(get().project), b = R.bounds(c.source.pixels, w, h)!;
+  confirmReplace(c.bones.length > 0, 'Zastąpić szkielet?', 'Obecny szkielet i klipy zostaną usunięte. Możesz to cofnąć.', 'Zastąp szkielet', () => {
+    setChar(`Szkielet: ${TEMPLATES[key].label}`, (ch) => { const r = fromTemplate(key, b); return recut({ ...ch, ...r, clips: [], auto: ch.auto || !ch.segments.length, segments: ch.segments.map((q) => ({ ...q, boneId: r.bones.find((x) => x.name === q.name)?.id ?? null })) }); });
+    set({ rigTool: 'select' }); toast('Dopasuj stawy, przeciągając ich punkty na rysunku.');
+  });
 }
 export const autoDepth = (max: number, id?: string) => setChar('Głębia', (c) => { const [w, h] = srcSize(get().project); return { ...c, segments: c.segments.map((s) => (id && s.id !== id ? s : { ...s, depth: max ? roundDepth(s.pixels, w, h, max) : new Uint8Array(w * h) })) }; });
 export function addClip(key?: string) {
@@ -209,8 +247,10 @@ export const TOOLS: { id: Tool; label: string; key: string; hint: string }[] = [
 const rep = (horizontal: boolean) => commit(horizontal ? 'Odbicie w poziomie' : 'Odbicie w pionie', (p) => mapCels(p, p.width, p.height, (c) => R.flip(c, p.width, p.height, horizontal)));
 export const COMMANDS: Command[] = [
   C('Plik', 'new', 'Nowy projekt…', newDialog, 'Ctrl+Alt+N'), C('Plik', 'open', 'Otwórz projekt…', () => guard(() => void open().catch(fail('Nie udało się otworzyć pliku'))), 'Ctrl+O'),
-  C('Plik', 'sample', 'Projekt przykładowy: kapibary', () => guard(() => { openProject(capybaraProject()); handle = null; go('animate'); set({ playing: '2d' }); toast('Kapi ze szkieletem czeka w trybach Szkielet i Ruch 3D.'); })),
-  C('Plik', 'sample2', 'Projekt przykładowy: poszukiwacz przygód', () => guard(() => { openProject(sampleProject()); handle = null; go('motion'); })),
+  C('Plik', 'start', 'Ekran startowy', () => set({ start: true })),
+  C('Plik', 'steps', 'Projekt przykładowy: Kapi krok po kroku', () => guard(() => { openProject(kapiDrawing()); handle = null; go('draw'); set({ guide: 'character', guideStep: 0 }); })),
+  C('Plik', 'sample', 'Projekt przykładowy: kapibary', () => guard(() => { openProject(capybaraProject()); handle = null; go('animate'); set({ playing: '2d', guide: null }); toast('Kapi ze szkieletem czeka w trybach Szkielet i Ruch 3D.'); })),
+  C('Plik', 'sample2', 'Projekt przykładowy: poszukiwacz przygód', () => guard(() => { openProject(sampleProject()); handle = null; go('motion'); set({ guide: null }); })),
   C('Plik', 'save', 'Zapisz', () => save().catch(fail('Nie udało się zapisać')), 'Ctrl+S'), C('Plik', 'saveas', 'Zapisz jako…', () => save(true).catch(fail('Nie udało się zapisać')), 'Ctrl+Shift+S'),
   C('Plik', 'import', 'Importuj obraz jako projekt…', () => pickFile('image/*').then((f) => f && importImage(f, 'project')).catch(fail('Nie udało się wczytać obrazu'))),
   C('Plik', 'importl', 'Importuj obraz jako warstwę…', () => pickFile('image/*').then((f) => f && importImage(f, 'layer')).catch(fail('Nie udało się wczytać obrazu'))),
@@ -241,8 +281,9 @@ export const COMMANDS: Command[] = [
   C('Animacja', 'key', 'Dodaj klucz pozy', keyPose, 'K'), C('Animacja', 'cpose', 'Kopiuj pozę', () => { set({ poseClip: currentPose() }); toast('Skopiowano pozę.'); }), C('Animacja', 'ppose', 'Wklej pozę', () => pastePose(false)), C('Animacja', 'mpose', 'Wklej lustrzaną pozę', () => pastePose(true)),
   C('Animacja', 'retime', 'Zmień tempo klipu…', () => { const c = currentClip(); if (!c) return toast('Najpierw dodaj klip.', 'error'); ask('Zmień tempo klipu', 'Przelicz', [num('n', 'Nowa liczba klatek', c.length, 1, 240)], (v) => { setClip('Zmiana tempa', (x) => retime(x, v.n)); setTime(0); }, 'Klucze zostaną proporcjonalnie rozsunięte lub ściśnięte. Poprawki klatek zostają pod swoimi numerami.'); }),
   C('Animacja', 'editf', 'Dopracuj piksele klatki klipu', editClipFrame),
-  C('Postać', 'src', 'Pobierz sprite z edytora', grabSource), C('Postać', 'segl', 'Utwórz segmenty z warstw', segmentsFromLayers), C('Postać', 'segb', 'Podziel sprite według kości', segmentsFromBones),
+  C('Postać', 'insert', 'Wstaw klip do animacji 2D', insertClip), C('Postać', 'refresh', 'Zaktualizuj postać z rysunku', refreshCharacter), C('Postać', 'src', 'Pobierz sprite z edytora', grabSource), C('Postać', 'segl', 'Utwórz segmenty z warstw', segmentsFromLayers), C('Postać', 'segb', 'Podziel sprite według kości', segmentsFromBones),
   ...Object.entries(TEMPLATES).map(([k, t]) => C('Postać', `tpl${k}`, `Szkielet: ${t.label}`, () => addTemplate(k))),
+  C('Pomoc', 'help', 'Instrukcja', () => window.open('./pomoc/index.html', '_blank'), 'F1'), C('Pomoc', 'guide1', 'Przewodnik: ożyw postać', () => set({ guide: 'character', guideStep: 0 })), C('Pomoc', 'guide2', 'Przewodnik: animacja klatka po klatce', () => set({ guide: 'frames', guideStep: 0 })),
   ...TOOLS.map((t) => C('Narzędzie', t.id, t.label, () => setTool(t.id), t.key)),
   C('Narzędzie', 'swap', 'Zamień kolory miejscami', () => set((s) => ({ color: s.color2, color2: s.color })), 'X'), C('Narzędzie', 'b-', 'Mniejszy pędzel', () => set((s) => ({ brush: Math.max(1, s.brush - 1) })), '['), C('Narzędzie', 'b+', 'Większy pędzel', () => set((s) => ({ brush: Math.min(32, s.brush + 1) })), ']'),
 ];
@@ -256,7 +297,7 @@ const WHILE_TYPING = ['save', 'saveas', 'open', 'cmd', 'export', 'w1', 'w2', 'w3
 export function keyName(e: KeyboardEvent) { const k = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5)  : e.key === 'Backspace' ? 'Delete' : e.key.length === 1 ? e.key.toUpperCase() : e.key; return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${k}`; }
 export function onKey(e: KeyboardEvent) {
   const t = e.target as HTMLElement, s = get();
-  if (s.dialog || s.palette || s.shortcuts) return;
+  if (s.dialog || s.palette || s.shortcuts || s.start) return;
   const n = keyName(e), typing = t.matches?.('input:not([type=range]):not([type=checkbox]),textarea,select');
   const c = COMMANDS.find((x) => rawKeys(x.id) === n);
   if (typing && !(c && WHILE_TYPING.includes(c.id) && /Ctrl|Alt/.test(n))) return;

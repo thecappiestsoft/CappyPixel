@@ -4,7 +4,7 @@
 
 Edytor pixel artu, animacji 2D i animacji postaci z głębią 3D. © 2026 [CappySoft.pl](https://cappysoft.pl), licencja [MIT](LICENSE).
 
-**[Otwórz Kapixel w przeglądarce](https://app.cappysoft.pl/Kapixel/)**
+**[Otwórz Kapixel w przeglądarce](https://app.cappysoft.pl/Kapixel/)** · **[Instrukcja ze zrzutami i nagraniami](https://app.cappysoft.pl/Kapixel/pomoc/)**
 
 ![Kapixel: kapibara ze szkieletem w trybie Ruch 3D](zrzut-kapixel.png)
 
@@ -39,6 +39,9 @@ Paczki nie mają płatnych certyfikatów, więc Windows i macOS pokażą ostrze�
 - `src/panels/`, `src/ui/`: panele i dokowanie. Nowy panel dopisz do `PANELS` w `src/ui/dock.ts`.
 - `src/core/effects.ts`: efekty i światło, liczone przy wyświetlaniu i eksporcie. Nowy efekt dopisz do `FX`.
 - `src/i18n/`: wersja angielska. Teksty w kodzie są po polsku, a `en.ts` zawiera tłumaczenia. Test `tests/i18n.test.ts` wskaże brakujące.
+- `src/core/cut.ts`, `src/core/filters.ts`: automatyczny podział rysunku na części i filtry pixel-art.
+- `src/ui/Guide.tsx`: ekran startowy i przewodnik krok po kroku.
+- `public/pomoc/`: instrukcja użytkownika. Zrzuty i nagrania odtwarza `tools/instrukcja/nagraj.mjs`, a składa `zloz.py` (wymaga Pythona z Pillow).
 - `electron/`: okno programu na Windows, macOS i Linux.
 - `logo/`: warianty logo. `node logo/generate.mjs` odtwarza pliki SVG i ikonę programu.
 

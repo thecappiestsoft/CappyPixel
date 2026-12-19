@@ -49,7 +49,7 @@ export function sampleProject(): Project {
     p.layers.push(l); p.cels[celKey(l.id, f)] = px;
     return { ...newSegment(trName(q.name), W, H, clone(px)), boneId: ids[q.role], z: q.z, depth: roundDepth(px, W, H, q.depth) };
   });
-  p.character = { source: { w: W, h: H, pixels: composite(p, f) }, bones, controls, segments, clips: [] };
+  p.character = { source: { w: W, h: H, pixels: composite(p, f) }, bones, controls, segments, clips: [], auto: false, link: null };
   p.character.clips = ['walk', 'idle', 'run', 'jump', 'attack', 'turn'].map((k) => presetClip(k, p.character)!);
   p.camera = newCamera(80, 80);
   return p;
