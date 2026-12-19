@@ -1,5 +1,7 @@
 # Kapixel
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Kapixel na CappySoft.pl](https://cappysoft.pl/2026/12/19/kapixel/)
+
 Edytor pixel artu, animacji 2D i animacji postaci z głębią 3D. © 2026 [CappySoft.pl](https://cappysoft.pl), licencja [MIT](LICENSE).
 
 **[Otwórz Kapixel w przeglądarce](https://app.cappysoft.pl/Kapixel/)**
