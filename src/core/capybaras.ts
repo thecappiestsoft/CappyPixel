@@ -1,6 +1,6 @@
 /**
  * Projekt przykładowy: trzy kapibary nad stawem (animacja 2D) i Kapi ze szkieletem (ruch 3D).
- * Sylwetka i kolory pochodzą z kapibary KapiPasta, dlatego kształty są opisane w układzie 42×32 jej oryginału.
+ * Sylwetka i kolory pochodzą z kapibary CappyPasta, dlatego kształty są opisane w układzie 42×32 jej oryginału.
  */
 import type { AnyPose, Bone, Character, Clip, Ease, IKControl, Pixels, Project } from './types';
 import { celKey, newCamera, newClip, newFrame, newLayer, newProject, newSegment, roundDepth, uid } from './project';

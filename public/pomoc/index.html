@@ -2,8 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Instrukcja Kapixel: rysowanie, animacja klatkowa, postać ze szkieletem, filtry, efekty i eksport. Ze zrzutami ekranu i nagraniami.">
-<link rel="icon" href="../icon.svg"><title>Instrukcja Kapixel</title>
+<meta name="description" content="Instrukcja CappyPixel: rysowanie, animacja klatkowa, postać ze szkieletem, filtry, efekty i eksport. Ze zrzutami ekranu i nagraniami.">
+<link rel="icon" href="../icon.svg"><title>Instrukcja CappyPixel</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f8fa,#171920);--panel:light-dark(#fff,#20232c);--text:light-dark(#1c1f29,#eceef4);--mute:light-dark(#5a6174,#a3a9b9);--line:light-dark(#d5d9e2,#353a47);--acc:light-dark(#17795f,#4fd0ae);--note:light-dark(#e2f4ee,#1d3a34)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
@@ -20,12 +20,12 @@ footer{margin-top:60px;color:var(--mute)}
 </style>
 </head>
 <body><div class="wrap">
-<nav aria-label="Spis treści"><img src="../icon.svg" width="40" height="40" alt=""><b>Kapixel</b>
+<nav aria-label="Spis treści"><img src="../icon.svg" width="40" height="40" alt=""><b>CappyPixel</b>
 <ol><li><a href="#start">Od czego zacząć</a></li><li><a href="#ozyw">Ożyw swoją postać</a></li><li><a href="#klatki">Animacja klatka po klatce</a></li><li><a href="#okno">Okno programu</a></li><li><a href="#rysowanie">Rysowanie</a></li><li><a href="#kolor">Kolor i paleta</a></li><li><a href="#warstwy">Warstwy</a></li><li><a href="#obraz">Cały obraz</a></li><li><a href="#os">Oś czasu 2D</a></li><li><a href="#szkielet">Szkielet i części</a></li><li><a href="#ruch">Ruch 3D</a></li><li><a href="#filtry">Filtry pixel-art</a></li><li><a href="#poprawki">Poprawianie klatek</a></li><li><a href="#efekty">Efekty i światło</a></li><li><a href="#eksport">Eksport</a></li><li><a href="#pliki">Zapis i pliki</a></li><li><a href="#panele">Panele i układy</a></li><li><a href="#skroty">Skróty klawiszowe</a></li><li><a href="#problemy">Gdy coś nie działa</a></li></ol>
-<a class="go" href="../index.html">Otwórz Kapixel</a></nav>
+<a class="go" href="../index.html">Otwórz CappyPixel</a></nav>
 <main>
-<h1>Instrukcja Kapixel</h1>
-<p>Kapixel służy do rysowania pixel artu i robienia z niego animacji. Możesz rysować każdą klatkę osobno albo narysować postać raz i pozwolić, żeby program ją poruszył.</p>
+<h1>Instrukcja CappyPixel</h1>
+<p>CappyPixel służy do rysowania pixel artu i robienia z niego animacji. Możesz rysować każdą klatkę osobno albo narysować postać raz i pozwolić, żeby program ją poruszył.</p>
 
 <h2 id="start">Od czego zacząć</h2>
 <p>Przy pierwszym uruchomieniu zobaczysz ekran startowy. Wrócisz do niego w każdej chwili z menu <b>Plik → Ekran startowy</b>.</p>
@@ -39,7 +39,7 @@ footer{margin-top:60px;color:var(--mute)}
 <h3>1. Narysuj postać</h3>
 <p>Narysuj całą postać na jednym płótnie. Najlepszy efekt da postać z boku, patrząca w prawo, z odstępem między nogami i rękami odsuniętymi od tułowia. Możesz rysować na kilku warstwach. Gotowy obraz wczytasz przyciskiem <b>Wczytaj obraz</b> w przewodniku. Na końcu kliknij <b>Rysunek gotowy</b>.</p>
 <h3>2. Wybierz szkielet</h3>
-<p>Powiedz programowi, kogo narysowałeś: człowieka, człowieka z dużą głową czy zwierzę na czterech łapach. Kapixel doda kości i podzieli rysunek na części ciała. Twój rysunek zostaje bez zmian.</p>
+<p>Powiedz programowi, kogo narysowałeś: człowieka, człowieka z dużą głową czy zwierzę na czterech łapach. CappyPixel doda kości i podzieli rysunek na części ciała. Twój rysunek zostaje bez zmian.</p>
 <h3>3. Ustaw stawy</h3>
 <p>Przeciągnij białe punkty tak, aby leżały na kolanach, łokciach, szyi i biodrach. Kolorowe pola pokazują, jak rysunek jest podzielony. Po każdym przesunięciu części wycinają się na nowo.</p>
 <figure><img src="img/film-stawy.webp" width="960" height="600" loading="lazy" alt="Nagranie: przeciąganie stawu kolana i szyi"><figcaption>Przeciąganie stawów. Podział na części zmienia się od razu.</figcaption></figure>
@@ -150,7 +150,7 @@ footer{margin-top:60px;color:var(--mute)}
 <div class="note"><p>GIF nie obsługuje półprzezroczystości. Poświatę i miękki cień zachowa tylko PNG.</p></div>
 
 <h2 id="pliki">Zapis i pliki</h2>
-<ul><li><kbd>Ctrl+S</kbd> zapisuje projekt do pliku <b>.kapixel</b>. Są w nim warstwy, klatki, szkielet, klipy i ustawienia.</li><li><b>Autozapis</b> przechowuje ostatnio otwarty projekt w tej przeglądarce lub w programie. Chroni przed przypadkowym zamknięciem, ale nie zastępuje pliku. Wyczyszczenie danych przeglądarki go usuwa.</li><li>Projekt, obraz lub paletę możesz też po prostu przeciągnąć na okno programu.</li><li>Starsze projekty otwierają się w nowszej wersji bez dodatkowych kroków.</li></ul>
+<ul><li><kbd>Ctrl+S</kbd> zapisuje projekt do pliku <b>.cappypixel</b>. Są w nim warstwy, klatki, szkielet, klipy i ustawienia.</li><li><b>Autozapis</b> przechowuje ostatnio otwarty projekt w tej przeglądarce lub w programie. Chroni przed przypadkowym zamknięciem, ale nie zastępuje pliku. Wyczyszczenie danych przeglądarki go usuwa.</li><li>Projekt, obraz lub paletę możesz też po prostu przeciągnąć na okno programu.</li><li>Starsze projekty otwierają się w nowszej wersji bez dodatkowych kroków.</li></ul>
 <p>Twoje rysunki nie są nigdzie wysyłane. Wszystko dzieje się na Twoim urządzeniu.</p>
 
 <h2 id="panele">Panele i układy</h2>

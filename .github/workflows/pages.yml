@@ -1,4 +1,4 @@
-name: Strona Kapixel
+name: Strona CappyPixel
 on:
   push:
     branches: [main]

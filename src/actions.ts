@@ -20,7 +20,7 @@ export function pickFile(accept: string): Promise<File | null> {
 }
 interface Handle { name: string; getFile(): Promise<File>; createWritable(): Promise<{ write(d: BlobPart): Promise<void>; close(): Promise<void> }> }
 interface Pickers { showSaveFilePicker?: (o: object) => Promise<Handle>; showOpenFilePicker?: (o: object) => Promise<Handle[]> }
-const fs = window as unknown as Pickers, TYPES = [{ description: 'Projekt Kapixel', accept: { 'application/x-kapixel': ['.kapixel'] } }];
+const fs = window as unknown as Pickers, TYPES = [{ description: 'Projekt CappyPixel', accept: { 'application/x-kapixel': ['.cappypixel', '.kapixel'] } }];
 let handle: Handle | null = null;
 const aborted = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 const fail = (what: string) => (e: unknown) => { if (!aborted(e)) toast(`${what}: ${e instanceof Error ? e.message : String(e)}`, 'error'); };
@@ -29,21 +29,21 @@ export async function save(as = false) {
   settle();
   const p = get().project, data = await serialize(p);
   if (fs.showSaveFilePicker) {
-    if (!handle || as) handle = await fs.showSaveFilePicker({ suggestedName: `${safeName(p.name)}.kapixel`, types: TYPES });
+    if (!handle || as) handle = await fs.showSaveFilePicker({ suggestedName: `${safeName(p.name)}.cappypixel`, types: TYPES });
     const w = await handle.createWritable(); await w.write(data); await w.close();
     toast(`Zapisano ${handle.name}`);
-  } else { download(`${safeName(p.name)}.kapixel`, data); toast('Projekt pobrano jako plik.'); }
+  } else { download(`${safeName(p.name)}.cappypixel`, data); toast('Projekt pobrano jako plik.'); }
   if (get().project === p) set({ dirty: false });
 }
 export async function openFile(f: File, h: Handle | null = null) {
-  if (/\.kapixel$/i.test(f.name)) { openProject(await deserialize(new Uint8Array(await f.arrayBuffer()))); handle = h; go('draw'); toast(`Otwarto ${f.name}`); }
+  if (/\.(?:cappypixel|kapixel)$/i.test(f.name)) { openProject(await deserialize(new Uint8Array(await f.arrayBuffer()))); handle = h; go('draw'); toast(`Otwarto ${f.name}`); }
   else if (/\.(hex|gpl|pal)$/i.test(f.name)) await loadPalette(f);
   else if (f.type.startsWith('image/')) await importImage(f, 'project');
   else throw new Error('Nieobsługiwany typ pliku.');
 }
 async function open() {
   if (fs.showOpenFilePicker) { const [h] = await fs.showOpenFilePicker({ types: TYPES }); await openFile(await h.getFile(), h); }
-  else { const f = await pickFile('.kapixel'); if (f) await openFile(f); }
+  else { const f = await pickFile('.cappypixel,.kapixel'); if (f) await openFile(f); }
 }
 /** Nowy projekt zastępuje bieżący, więc niezapisane zmiany wymagają potwierdzenia. */
 const guard = (next: () => void) => {

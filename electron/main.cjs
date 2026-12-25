@@ -4,6 +4,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const DIST = path.join(__dirname, '..', 'dist');
+// Dane zostają w folderze z czasów nazwy Kapixel, żeby po aktualizacji nie zniknęły projekty i ustawienia.
+app.setPath('userData', path.join(app.getPath('appData'), 'Kapixel'));
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 function open() {

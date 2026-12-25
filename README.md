@@ -1,12 +1,12 @@
-# Kapixel
+# CappyPixel
 
-🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Kapixel na CappySoft.pl](https://cappysoft.pl/2026/12/19/kapixel/)
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyPixel na CappySoft.pl](https://cappysoft.pl/2026/12/19/kapixel/)
 
 Edytor pixel artu, animacji 2D i animacji postaci z głębią 3D. © 2026 [CappySoft.pl](https://cappysoft.pl), licencja [MIT](LICENSE).
 
-**[Otwórz Kapixel w przeglądarce](https://app.cappysoft.pl/Kapixel/)** · **[Instrukcja ze zrzutami i nagraniami](https://app.cappysoft.pl/Kapixel/pomoc/)**
+**[Otwórz CappyPixel w przeglądarce](https://app.cappysoft.pl/CappyPixel/)** · **[Instrukcja ze zrzutami i nagraniami](https://app.cappysoft.pl/CappyPixel/pomoc/)**
 
-![Kapixel: kapibara ze szkieletem w trybie Ruch 3D](zrzut-kapixel.png)
+![CappyPixel: kapibara ze szkieletem w trybie Ruch 3D](zrzut-kapixel.png)
 
 ## Uruchomienie
 
@@ -45,6 +45,6 @@ Paczki nie mają płatnych certyfikatów, więc Windows i macOS pokażą ostrze�
 - `electron/`: okno programu na Windows, macOS i Linux.
 - `logo/`: warianty logo. `node logo/generate.mjs` odtwarza pliki SVG i ikonę programu.
 
-## Format pliku `.kapixel`
+## Format pliku `.cappypixel`
 
 JSON spakowany gzipem, z polem `version`. Migracje starszych wersji dopisz do `MIGRATIONS` w `src/core/project.ts`.

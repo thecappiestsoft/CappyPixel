@@ -80,11 +80,11 @@ export function App() {
   const s = useStore(), p = s.project, w = s.edit ? `${p.camera.outW} × ${p.camera.outH}` : `${p.width} × ${p.height}`;
   useEffect(() => { document.documentElement.dataset.theme = s.theme; document.documentElement.lang = s.lang; savePref('theme', s.theme); }, [s.theme]);
   useEffect(() => { if (!s.start) savePref('hint', 1); }, [s.start]);
-  useEffect(() => { document.title = `${s.dirty ? '• ' : ''}${p.name} – Kapixel`; }, [s.dirty, p.name]);
+  useEffect(() => { document.title = `${s.dirty ? '• ' : ''}${p.name} – CappyPixel`; }, [s.dirty, p.name]);
   useEffect(() => { addEventListener('keydown', onKey); return () => removeEventListener('keydown', onKey); }, []);
   const theme = useMemo(() => ({ name: 'kapixel', className: 'dockview-theme-kapixel', gap: 6, colorScheme: s.theme, dndTabIndicator: 'line' as const }), [s.theme]);
   return <div className="app" onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); openFile(f).catch((x: Error) => toast(x.message, 'error')); } }}>
-    <header className="top"><img src="./icon.svg" width={30} height={30} alt="" /><h1>Kapixel</h1><Menus /><span className="seg"><CmdBtn id="undo" icon={Undo2} disabled={!s.past.length && !s.lifted} /><CmdBtn id="redo" icon={Redo2} disabled={!s.future.length} /></span>
+    <header className="top"><img src="./icon.svg" width={30} height={30} alt="" /><h1>CappyPixel</h1><Menus /><span className="seg"><CmdBtn id="undo" icon={Undo2} disabled={!s.past.length && !s.lifted} /><CmdBtn id="redo" icon={Redo2} disabled={!s.future.length} /></span>
       <button type="button" className="find" onClick={() => set({ palette: true })}><Search size={15} aria-hidden /><span>Szukaj polecenia</span><kbd>{keysOf('cmd')}</kbd></button><button type="button" className="btn lang" lang={s.lang === 'pl' ? 'en' : 'pl'} title={s.lang === 'pl' ? 'Switch to English' : 'Zmień język na polski'} onClick={() => switchLang(s.lang === 'pl' ? 'en' : 'pl')}><span>{s.lang === 'pl' ? 'EN' : 'PL'}</span></button><Btn icon={s.theme === 'dark' ? Sun : Moon} label={s.theme === 'dark' ? 'Jasny motyw' : 'Ciemny motyw'} onClick={() => set({ theme: s.theme === 'dark' ? 'light' : 'dark' })} /></header>
     <div className="modes"><div className="tabs" role="tablist" aria-label="Tryb pracy">{WORKSPACES.map(([id, n], i) => { const I = WS_ICON[id]; return <button type="button" key={id} role="tab" aria-selected={s.workspace === id} title={`${n} (${keysOf(`w${i + 1}`)})`} onClick={() => go(id)}><I size={17} aria-hidden /><span>{n}</span></button>; })}</div>{(s.workspace === 'draw' || s.workspace === 'animate') && <ToolOptions />}</div>
     <GuideBar /><StaleBar />

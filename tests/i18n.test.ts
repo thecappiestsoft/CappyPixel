@@ -24,7 +24,7 @@ describe('tłumaczenie', () => {
       };
       walk(parseSync(f, readFileSync(f, 'utf8')).program);
     }
-    expect([...missing].filter((m) => !/: (Kapixel|, pusta|\{0\}, klatka \{1\}\{2\}|\{0\} (góra|łapa|dół)\.\{1\}|(Łydka|Dłoń|Przedramię|Ramię|IK ręka)\.\{0\}|ł|własny|px|© 2026 CappySoft\.pl)$/.test(m))).toEqual([]);
+    expect([...missing].filter((m) => !/: (CappyPixel|, pusta|\{0\}, klatka \{1\}\{2\}|\{0\} (góra|łapa|dół)\.\{1\}|(Łydka|Dłoń|Przedramię|Ramię|IK ręka)\.\{0\}|ł|własny|px|© 2026 CappySoft\.pl)$/.test(m))).toEqual([]);
   });
   it('słownik nie ma duplikatów ani zgubionych wstawek', () => {
     const rows = EN_TEXT.trim().split('\n').map((l) => l.split(' | '));

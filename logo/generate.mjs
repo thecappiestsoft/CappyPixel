@@ -1,4 +1,4 @@
-// Pikselowe logo Kapixel: całość na jednej siatce 40x40. Kapibara to sylwetka i kolory z KapiPasta, próbkowane do pikseli i poprawione ręcznie.
+// Pikselowe logo CappyPixel: całość na jednej siatce 40x40. Kapibara to sylwetka i kolory z CappyPasta, próbkowane do pikseli i poprawione ręcznie.
 import { writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 const N = 40, U = 1.5;
@@ -73,7 +73,7 @@ const svg = (g) => { let s = ''; g.forEach((r, y) => { for (let x = 0; x < N;) {
 const all = { A: ['Piksele', a], B: ['Ołówek', b], C: ['Ołówek i staw, ciemne', c], D: ['Ołówek i staw, fioletowe', d] };
 for (const k in all) { all[k][2] = svg(all[k][1]); writeFileSync(new URL(`./kapixel-${k}.svg`, import.meta.url), all[k][2]); }
 const img = (k, s) => `<img src="data:image/svg+xml;base64,${Buffer.from(all[k][2]).toString('base64')}" width="${s}" height="${s}" alt="">`;
-writeFileSync(new URL('./warianty.html', import.meta.url), `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pikselowe logo Kapixel</title><style>body{margin:0;font:600 16px "Segoe UI",sans-serif;background:#eef0f4;color:#1f2330}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:16px}.r{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}.w{display:inline-flex;gap:8px;align-items:center;font-size:22px;padding:6px 10px;border-radius:8px;background:#15171d;color:#fff}</style><main>${Object.keys(all).map(k => `<section>${k} · ${all[k][0]}<div class="r">${img(k, 240)}</div><div class="r">${img(k, 80)}${img(k, 40)}${img(k, 20)}<span class="w">${img(k, 40)}Kapixel</span></div></section>`).join('')}</main></html>`);
+writeFileSync(new URL('./warianty.html', import.meta.url), `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pikselowe logo CappyPixel</title><style>body{margin:0;font:600 16px "Segoe UI",sans-serif;background:#eef0f4;color:#1f2330}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:16px}.r{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}.w{display:inline-flex;gap:8px;align-items:center;font-size:22px;padding:6px 10px;border-radius:8px;background:#15171d;color:#fff}</style><main>${Object.keys(all).map(k => `<section>${k} · ${all[k][0]}<div class="r">${img(k, 240)}</div><div class="r">${img(k, 80)}${img(k, 40)}${img(k, 20)}<span class="w">${img(k, 40)}CappyPixel</span></div></section>`).join('')}</main></html>`);
 
 // Ikona PNG programu (wariant C), skalowana całkowitą wielokrotnością, więc piksele zostają ostre.
 

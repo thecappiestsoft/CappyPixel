@@ -7,7 +7,7 @@ Przekształcenie | Transform
 Warstwa „{0}” jest zablokowana. | Layer “{0}” is locked.
 Warstwa „{0}” jest ukryta. | Layer “{0}” is hidden.
 Poza | Pose
-Projekt Kapixel | Kapixel project
+Projekt CappyPixel | CappyPixel project
 Zapisano {0} | Saved {0}
 Projekt pobrano jako plik. | The project was downloaded as a file.
 Otwarto {0} | Opened {0}
@@ -250,9 +250,9 @@ Grafika dotyka krawędzi i może być ucięta: {0}. | The artwork touches the ed
 Komórka jest mniejsza niż klatka, obraz zostanie przycięty. | The cell is smaller than the frame, so the image will be cropped.
 Arkusz ma {0}×{1} px. Część silników gier obsługuje najwyżej 4096 px. | The sheet is {0}×{1} px. Some game engines support 4096 px at most.
 W pliku nie ma kolorów. Obsługiwane formaty: .hex, .gpl i .pal (JASC). | The file has no colors. Supported formats: .hex, .gpl and .pal (JASC).
-Plik jest uszkodzony albo nie jest projektem Kapixel. | The file is damaged or is not a Kapixel project.
-To nie jest projekt Kapixel. | This is not a Kapixel project.
-Projekt zapisano w nowszej wersji programu (format {0}). Zaktualizuj Kapixel. | This project was saved in a newer version (format {0}). Update Kapixel.
+Plik jest uszkodzony albo nie jest projektem CappyPixel. | The file is damaged or is not a CappyPixel project.
+To nie jest projekt CappyPixel. | This is not a CappyPixel project.
+Projekt zapisano w nowszej wersji programu (format {0}). Zaktualizuj CappyPixel. | This project was saved in a newer version (format {0}). Update CappyPixel.
 Nieobsługiwana wersja formatu: {0}. | Unsupported format version: {0}.
 Projekt ma niepełne dane. | The project data is incomplete.
 Rozmiar warstwy nie zgadza się z płótnem. | The layer size does not match the canvas.
@@ -718,7 +718,7 @@ Narysuj całą postać na płótnie, najlepiej z boku i patrzącą w prawo. Zost
 Wczytaj obraz | Load image
 Rysunek gotowy | Drawing ready
 Wybierz szkielet | Choose a skeleton
-Kogo narysowałeś? Program doda kości i sam podzieli rysunek na części. Twój rysunek zostanie bez zmian. | What did you draw? Kapixel adds the bones and splits the drawing into parts. Your drawing stays unchanged.
+Kogo narysowałeś? Program doda kości i sam podzieli rysunek na części. Twój rysunek zostanie bez zmian. | What did you draw? CappyPixel adds the bones and splits the drawing into parts. Your drawing stays unchanged.
 Człowiek | Person
 Człowiek z dużą głową | Person with a big head
 Zwierzę na czterech łapach | Four-legged animal
@@ -744,7 +744,7 @@ Wybierz GIF, jeśli chcesz komuś wysłać animację, albo arkusz PNG do gry. | 
 Wróć do tego kroku | Return to this step
 Zamknij przewodnik | Close guide
 Ożyw postać | Bring a character to life
-Rysujesz jedną postać, a program ją animuje: chód, bieg, skok. | You draw one character and Kapixel animates it: walk, run, jump.
+Rysujesz jedną postać, a program ją animuje: chód, bieg, skok. | You draw one character and CappyPixel animates it: walk, run, jump.
 Animacja klatka po klatce | Frame-by-frame animation
 Rysujesz każdą klatkę osobno. Najprostszy sposób na krótki GIF. | You draw every frame yourself. The simplest way to a short GIF.
 Sam rysunek | Just a drawing

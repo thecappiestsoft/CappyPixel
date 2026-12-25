@@ -16,7 +16,7 @@ export const newClip = (name: string, category = 'własny', length = 24): Clip =
 export function newProject(name: string, width: number, height: number): Project {
   return {
     version: VERSION, name, width, height, groups: [], layers: [newLayer(tr('Warstwa 1'))], frames: [newFrame()], cels: {},
-    palette: { name: 'Kapixel 32', colors: [...DEFAULT_COLORS], locked: false }, loop: true, range: null,
+    palette: { name: 'CappyPixel 32', colors: [...DEFAULT_COLORS], locked: false }, loop: true, range: null,
     character: { source: null, segments: [], bones: [], controls: [], clips: [], auto: false, link: null },
     camera: newCamera(width, height), effects: [], exportProfile: { columns: 0, padding: 0, margin: 0, scale: 1, cellW: 0, cellH: 0 },
   };
@@ -60,9 +60,9 @@ export async function deserialize(data: Uint8Array<ArrayBuffer>): Promise<Projec
   try {
     raw = JSON.parse(new TextDecoder().decode(await pipe(data, new DecompressionStream('gzip'))), (_k, v) =>
       v && typeof v === 'object' && typeof v.$px === 'string' ? new Uint8ClampedArray(fromB64(v.$px).buffer) : v && typeof v === 'object' && typeof v.$u8 === 'string' ? fromB64(v.$u8) : v);
-  } catch { throw new Error('Plik jest uszkodzony albo nie jest projektem Kapixel.'); }
-  if (raw.format !== 'kapixel' || typeof raw.version !== 'number') throw new Error('To nie jest projekt Kapixel.');
-  if (raw.version > VERSION) throw new Error(`Projekt zapisano w nowszej wersji programu (format ${raw.version}). Zaktualizuj Kapixel.`);
+  } catch { throw new Error('Plik jest uszkodzony albo nie jest projektem CappyPixel.'); }
+  if (raw.format !== 'kapixel' || typeof raw.version !== 'number') throw new Error('To nie jest projekt CappyPixel.');
+  if (raw.version > VERSION) throw new Error(`Projekt zapisano w nowszej wersji programu (format ${raw.version}). Zaktualizuj CappyPixel.`);
   while (raw.version < VERSION) { const m = MIGRATIONS[raw.version]; if (!m) throw new Error(`Nieobsługiwana wersja formatu: ${raw.version}.`); raw = { ...m(raw), version: raw.version + 1 }; }
   const p = raw as unknown as Project & { format?: string };
   delete p.format;

@@ -1,4 +1,4 @@
-name: Paczki Kapixel
+name: Paczki CappyPixel
 on:
   workflow_dispatch:
   push:
@@ -46,6 +46,6 @@ jobs:
         with: { path: paczki }
       - run: |
           (cd paczki/kapixel-przegladarka && zip -qr ../kapixel-przegladarka.zip .)
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Kapixel $GITHUB_REF_NAME" paczki/kapixel-przegladarka.zip paczki/kapixel-windows/* paczki/kapixel-mac/* paczki/kapixel-linux/*
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "CappyPixel $GITHUB_REF_NAME" paczki/kapixel-przegladarka.zip paczki/kapixel-windows/* paczki/kapixel-mac/* paczki/kapixel-linux/*
         env:
           GH_TOKEN: ${{ github.token }}
