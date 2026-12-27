@@ -5,6 +5,7 @@ h1:focus, h2:focus { outline: none; }
 #a11y-polite { position: fixed; left: 0; top: 0; }
 main:focus, [role=main]:focus { outline: none; }
 th { position: relative; }
+svg[tabindex]:focus-visible, canvas[tabindex]:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
 /* cele 24 px (2.5.8), 320 px (1.4.10) */
 @media (max-width: 600px) { header, .status, .menubar, nav:has(> .menu), div:has(> .menu) { flex-wrap: wrap; height: auto; min-width: 0; } }
 /* wskaźnik z klawiatury */
