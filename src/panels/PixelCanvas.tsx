@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react';
-import { Check as CheckI, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { Check as CheckI, Keyboard, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Pixels, RGBA } from '../core/types';
 import { composite } from '../core/project';
 import * as R from '../core/raster';
 import { get, liftedPixels, set, setTool, settle, target, toast, useStore, type Tool } from '../store';
-import { finishEdit, keysOf, lift, TOOLS } from '../actions';
+import { drawByPoints, finishEdit, keysOf, lift, TOOLS } from '../actions';
 import { Btn, checker, prep, toCanvas, useSize } from '../ui/bits';
 
 const CURSOR: Partial<Record<Tool, string>> = { hand: 'grab', move: 'default' };
@@ -28,6 +28,7 @@ export function PixelCanvas() {
 
   const paint = useCallback(() => {
     if (!cv.current || !W || !H) return;
+    cv.current.dataset.view = `${v.x} ${v.y} ${v.zoom} ${w} ${h}`; /* dla wskaźnika z klawiatury */
     const x = prep(cv.current, W, H), z = v.zoom, cw = w * z, ch = h * z;
     const own = s.lifted ? liftedPixels(s.lifted, w, h) : draft.current;
     if (s.bg === 'checker') checker(x, v.x, v.y, cw, ch, z); else { x.fillStyle = s.bgColor; x.fillRect(v.x, v.y, cw, ch); }
@@ -115,7 +116,7 @@ export function PixelCanvas() {
     <canvas ref={cv} style={{ width: W, height: H, cursor: CURSOR[s.tool] ?? 'crosshair' }} aria-label={`Płótno ${w} na ${h} pikseli, narzędzie ${TOOLS.find((q) => q.id === s.tool)?.label}`} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={() => { draft.current = null; marq.current = null; up.current = null; end(); paint(); }} onPointerLeave={() => { if (!drag.current) { hover.current = null; set({ cursor: null }); } }} onContextMenu={(e) => e.preventDefault()} />
     {clip && <div className="banner"><span>Poprawiasz klatkę <b>{s.edit!.frame + 1}</b> klipu <b data-raw>{clip.name}</b>. Szkielet się nie zmienia.</span><Btn icon={CheckI} label="Zakończ poprawianie" text kind="main" onClick={finishEdit} /></div>}
     {s.lifted && !clip && <div className="banner"><span>Przeciągnij, skaluj uchwytami lub obróć kółkiem u góry.</span><Btn label="Anuluj" text onClick={() => set({ lifted: null })} /><Btn icon={CheckI} label="Zatwierdź" text kind="main" onClick={() => { settle(); setTool('move'); }} /></div>}
-    <div className="zoom"><Btn icon={ZoomOut} label="Pomniejsz" onClick={() => zoomAt(0.5)} /><output>{Math.round(v.zoom * 100)}%</output><Btn icon={ZoomIn} label="Powiększ" onClick={() => zoomAt(2)} /><Btn icon={Maximize} label="Dopasuj do okna" keys={keysOf('fit')} onClick={() => set({ view: null })} /></div>
+    <div className="zoom"><Btn icon={Keyboard} label="Rysuj po współrzędnych" keys={keysOf('points')} onClick={drawByPoints} /><Btn icon={ZoomOut} label="Pomniejsz" onClick={() => zoomAt(0.5)} /><output>{Math.round(v.zoom * 100)}%</output><Btn icon={ZoomIn} label="Powiększ" onClick={() => zoomAt(2)} /><Btn icon={Maximize} label="Dopasuj do okna" keys={keysOf('fit')} onClick={() => set({ view: null })} /></div>
   </div>;
 }
 const HANDLES: [number, number][] = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];

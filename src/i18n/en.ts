@@ -9,6 +9,22 @@ Warstwa „{0}” jest ukryta. | Layer “{0}” is hidden.
 Poza | Pose
 Projekt CappyPixel | CappyPixel project
 Zapisano {0} | Saved {0}
+Rysuj po współrzędnych | Draw by coordinates
+Rysuj po współrzędnych… | Draw by coordinates…
+Rysowanie po współrzędnych | Drawing by coordinates
+Kształt | Shape
+Linia przez punkty | Line through points
+Pojedyncze piksele | Single pixels
+Prostokąt wypełniony | Filled rectangle
+Elipsa wypełniona | Filled ellipse
+Wypełnij obszar | Fill an area
+Gumka przez punkty | Eraser through points
+Punkty | Points
+Nie rozumiem punktów. Przykład: 2,3 10,3 | I cannot read these points. Example: 2,3 10,3
+Ta figura potrzebuje dwóch punktów: dwóch przeciwnych rogów. | This shape needs two points: two opposite corners.
+Narysowano. | Drawn.
+Te punkty leżą poza płótnem. | These points are outside the canvas.
+Płótno ma {0} na {1} pikseli, liczymy od 0. Wpisz punkty: w poziomie, przecinek, w pionie, na przykład 2,3 10,3 10,8. Średnik zaczyna nową figurę. Kolor i grubość są takie jak przy ołówku. | The canvas is {0} by {1} pixels, counted from 0. Type points as across, comma, down, for example 2,3 10,3 10,8. A semicolon starts a new shape. Color and size are the same as for the pencil.
 Projekt pobrano jako plik. | The project was downloaded as a file.
 Otwarto {0} | Opened {0}
 Nieobsługiwany typ pliku. | Unsupported file type.
