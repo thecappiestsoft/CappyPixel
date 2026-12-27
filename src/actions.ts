@@ -1,5 +1,6 @@
 import type { Character, Pixels, Project } from './core/types';
 import { celKey, composite, deserialize, getCel, newCamera, newClip, newFrame, newLayer, newProject, newSegment, roundDepth, serialize, uid } from './core/project';
+import { parsePoints } from './core/points';
 import * as R from './core/raster';
 import { fromTemplate, mergePose, mirrorPose, nearestBone, presetClip, retime, setKey, TEMPLATES } from './core/rig';
 import { tr } from './i18n/tr';
@@ -71,7 +72,7 @@ export async function loadPalette(f: File) { const colors = parsePalette(await f
 /* ---- okna dialogowe ---- */
 const num = (key: string, label: string, value: number, min = 1, max = 1024): Field => ({ key, label, type: 'number', value, min, max });
 const SIZES = [8, 16, 32, 64, 128, 256];
-type Vals = { w: number; h: number; size: string; name: string; keep: boolean; mode: string; n: number; dither: boolean; tpl: string };
+type Vals = { shape: string; points: string; w: number; h: number; size: string; name: string; keep: boolean; mode: string; n: number; dither: boolean; tpl: string };
 const ask = (title: string, ok: string, fields: Field[], submit: (v: Vals) => void, text?: string) => set({ dialog: { title, ok, fields, text, submit: submit as never } });
 const newDialog = () => ask('Nowy projekt', 'Utwórz', [
   { key: 'name', label: 'Nazwa', type: 'text', value: tr('Bez nazwy') },
@@ -245,6 +246,33 @@ export const TOOLS: { id: Tool; label: string; key: string; hint: string }[] = [
   { id: 'move', label: 'Przekształć', key: 'V', hint: 'Przesuwa, skaluje i obraca. Enter zatwierdza, Esc anuluje.' }, { id: 'hand', label: 'Przesuń', key: 'H', hint: 'Przesuwa widok. Z innym narzędziem przytrzymaj spację.' },
 ];
 const rep = (horizontal: boolean) => commit(horizontal ? 'Odbicie w poziomie' : 'Odbicie w pionie', (p) => mapCels(p, p.width, p.height, (c) => R.flip(c, p.width, p.height, horizontal)));
+/** Rysowanie z klawiatury po współrzędnych: jedna linijka tekstu zamiast prowadzenia wskaźnika (2.1.1). */
+let shape = 'line', points = '';
+export function drawByPoints() {
+  const s = get(), t = target(s); if (t.blocked) return toast(t.blocked, 'error');
+  ask('Rysuj po współrzędnych', 'Narysuj', [
+    { key: 'shape', label: 'Kształt', type: 'select', value: shape, options: [['line', 'Linia przez punkty'], ['dots', 'Pojedyncze piksele'], ['rect', 'Prostokąt'], ['rectf', 'Prostokąt wypełniony'], ['ellipse', 'Elipsa'], ['ellipsef', 'Elipsa wypełniona'], ['fill', 'Wypełnij obszar'], ['erase', 'Gumka przez punkty']] },
+    { key: 'points', label: 'Punkty', type: 'text', value: points },
+  ], (v) => {
+    shape = v.shape; points = v.points; const g = parsePoints(points);
+    if (!g) { toast('Nie rozumiem punktów. Przykład: 2,3 10,3', 'error'); return drawByPoints(); }
+    const f = shape.replace(/f$/, ''); if ((f === 'rect' || f === 'ellipse') && g.some((q) => q.length !== 2)) { toast('Ta figura potrzebuje dwóch punktów: dwóch przeciwnych rogów.', 'error'); return drawByPoints(); }
+    let n = 0;
+    editPixels('Rysowanie po współrzędnych', (px, w, h) => {
+      const o = R.clone(px), c = R.hexToRgba(get().color), { brush, symX, symY, tolerance, contiguous, alpha } = get(); c[3] = alpha; if (shape === 'erase') c.fill(0);
+      const one = (x: number, y: number) => { if (x >= 0 && y >= 0 && x < w && y < h) { o.set(c, (y * w + x) * 4); n++; } };
+      const dot = (x: number, y: number, b = 1) => { const k = Math.floor((b - 1) / 2); for (let j = 0; j < b; j++) for (let i = 0; i < b; i++) { const X = x - k + i, Y = y - k + j; one(X, Y); if (symX) one(w - 1 - X, Y); if (symY) one(X, h - 1 - Y); if (symX && symY) one(w - 1 - X, h - 1 - Y); } };
+      for (const q of g) {
+        if (f === 'rect' || f === 'ellipse') R[f](...q[0], ...q[1], shape !== f, (x, y) => dot(x, y));
+        else if (f === 'fill') for (const [x, y] of q) { if (x >= 0 && y >= 0 && x < w && y < h) R.floodMask(o, w, h, x, y, tolerance, contiguous).forEach((m, i) => { if (m) one(i % w, Math.floor(i / w)); }); }
+        else if (f === 'dots' || q.length === 1) q.forEach(([x, y]) => dot(x, y, brush));
+        else for (let i = 1; i < q.length; i++) R.line(...q[i - 1], ...q[i], (x, y) => dot(x, y, brush));
+      }
+      return o;
+    });
+    if (n) toast('Narysowano.'); else toast('Te punkty leżą poza płótnem.', 'error');
+  }, `Płótno ma ${t.w} na ${t.h} pikseli, liczymy od 0. Wpisz punkty: w poziomie, przecinek, w pionie, na przykład 2,3 10,3 10,8. Średnik zaczyna nową figurę. Kolor i grubość są takie jak przy ołówku.`);
+}
 export const COMMANDS: Command[] = [
   C('Plik', 'new', 'Nowy projekt…', newDialog, 'Ctrl+Alt+N'), C('Plik', 'open', 'Otwórz projekt…', () => guard(() => void open().catch(fail('Nie udało się otworzyć pliku'))), 'Ctrl+O'),
   C('Plik', 'start', 'Ekran startowy', () => set({ start: true })),
@@ -284,7 +312,7 @@ export const COMMANDS: Command[] = [
   C('Postać', 'insert', 'Wstaw klip do animacji 2D', insertClip), C('Postać', 'refresh', 'Zaktualizuj postać z rysunku', refreshCharacter), C('Postać', 'src', 'Pobierz sprite z edytora', grabSource), C('Postać', 'segl', 'Utwórz segmenty z warstw', segmentsFromLayers), C('Postać', 'segb', 'Podziel sprite według kości', segmentsFromBones),
   ...Object.entries(TEMPLATES).map(([k, t]) => C('Postać', `tpl${k}`, `Szkielet: ${t.label}`, () => addTemplate(k))),
   C('Pomoc', 'help', 'Instrukcja', () => window.open('./pomoc/index.html', '_blank'), 'F1'), C('Pomoc', 'guide1', 'Przewodnik: ożyw postać', () => set({ guide: 'character', guideStep: 0 })), C('Pomoc', 'guide2', 'Przewodnik: animacja klatka po klatce', () => set({ guide: 'frames', guideStep: 0 })),
-  ...TOOLS.map((t) => C('Narzędzie', t.id, t.label, () => setTool(t.id), t.key)),
+  ...TOOLS.map((t) => C('Narzędzie', t.id, t.label, () => setTool(t.id), t.key)), C('Narzędzie', 'points', 'Rysuj po współrzędnych…', drawByPoints, 'Shift+P'),
   C('Narzędzie', 'swap', 'Zamień kolory miejscami', () => set((s) => ({ color: s.color2, color2: s.color })), 'X'), C('Narzędzie', 'b-', 'Mniejszy pędzel', () => set((s) => ({ brush: Math.max(1, s.brush - 1) })), '['), C('Narzędzie', 'b+', 'Większy pędzel', () => set((s) => ({ brush: Math.min(32, s.brush + 1) })), ']'),
 ];
 export const cmd = (id: string) => COMMANDS.find((c) => c.id === id)!;

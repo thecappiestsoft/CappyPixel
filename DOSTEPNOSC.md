@@ -16,15 +16,18 @@ Błędy WCAG w axe przed i po poprawkach: 690 → 0. Liczone łącznie na 76 ekr
 - [x] Wskaźnik z klawiatury: na obszarze rysowania Enter go włącza, strzałki prowadzą, spacja przytrzymuje, więc da się rysować i przeciągać bez myszy (2.1.1, 2.5.7). Krok to jeden piksel
 - [x] Panel zamyka też klawisz Delete na jego karcie, a karta nie ma już przycisku w przycisku (4.1.2)
 - [x] Górne menu mieści się na 320 px
+- [x] Klawiatura na dalszych ekranach: skrypt przeszedł klawiszem Tab 17 ekranów. Nigdzie się nie zaciął, a każdy element ma nazwę (2.1.1, 2.1.2, 4.1.2)
+- [x] Okna: Esc zamyka wszystkie sprawdzone okna (4) (2.1.2)
+- [x] „Rysuj po współrzędnych” (Shift+P): wpisujesz punkty, na przykład 2,3 10,3, i dostajesz linię, prostokąt, elipsę albo wypełnienie bez prowadzenia wskaźnika (2.1.1)
+- [x] Wskaźnik z klawiatury podaje numer piksela, a Home, End, Page Up i Page Down skaczą do krawędzi
 
 ## Do zrobienia
 
 - [ ] Test z NVDA i ręczny test klawiaturą.
-- [ ] Klawiatura na dalszych ekranach: skrypt sprawdził tylko ekran startowy i jedno okno.
 
 ## Znane ograniczenia
 
-- Rysowanie wskaźnikiem z klawiatury jest wolniejsze niż myszą.
+- Swobodne rysowanie wskaźnikiem z klawiatury jest wolniejsze niż myszą. Szybsze jest „Rysuj po współrzędnych”.
 
 ## Zgłaszanie problemów
 
