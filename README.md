@@ -48,3 +48,7 @@ Paczki nie mają płatnych certyfikatów, więc Windows i macOS pokażą ostrze�
 ## Format pliku `.cappypixel`
 
 JSON spakowany gzipem, z polem `version`. Migracje starszych wersji dopisz do `MIGRATIONS` w `src/core/project.ts`.
+
+## Dostępność
+
+Stan dostępności (WCAG 2.2 AA) opisuje [DOSTEPNOSC.md](DOSTEPNOSC.md).

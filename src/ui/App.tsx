@@ -51,7 +51,7 @@ function usePlayback() {
   }, [playing]);
 }
 
-const Tab = ({ api }: IDockviewPanelHeaderProps) => { useStore((s) => s.lang); const title = PANELS[api.id]?.title ?? api.title; return <div className="tab" title="Przeciągnij, aby przenieść panel">{title}<button type="button" aria-label={`Zamknij panel ${title}`} title="Zamknij panel" onPointerDown={(e) => e.stopPropagation()} onClick={() => api.close()}><X size={13} aria-hidden /></button></div>; };
+const Tab = ({ api }: IDockviewPanelHeaderProps) => { useStore((s) => s.lang); const title = PANELS[api.id]?.title ?? api.title; return <div className="tab" title="Przeciągnij, aby przenieść panel">{title}<span className="x" aria-hidden="true" title="Zamknij panel" onPointerDown={(e) => e.stopPropagation()} onClick={() => api.close()}><X size={13} aria-hidden /></span></div>; };
 const MENUS = ['Plik', 'Edycja', 'Obraz', 'Animacja', 'Postać', 'Widok', 'Pomoc'];
 function Menus() {
   const [open, setOpen] = useState<string | null>(null), ref = useRef<HTMLElement>(null), [, force] = useState(0);
