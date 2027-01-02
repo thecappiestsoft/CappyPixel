@@ -80,7 +80,7 @@ export function App() {
   const s = useStore(), p = s.project, w = s.edit ? `${p.camera.outW} × ${p.camera.outH}` : `${p.width} × ${p.height}`;
   useEffect(() => { document.documentElement.dataset.theme = s.theme; document.documentElement.lang = s.lang; savePref('theme', s.theme); }, [s.theme]);
   useEffect(() => { if (!s.start) savePref('hint', 1); }, [s.start]);
-  useEffect(() => { document.title = `${s.dirty ? '• ' : ''}${p.name} – CappyPixel`; }, [s.dirty, p.name]);
+  useEffect(() => { document.title = !s.dirty && p.name === tr('Bez nazwy') ? tr('CappyPixel – edytor pixel artu i animacji 2D') : `${s.dirty ? '• ' : ''}${p.name} – CappyPixel`; }, [s.dirty, p.name]);
   useEffect(() => { addEventListener('keydown', onKey); return () => removeEventListener('keydown', onKey); }, []);
   const theme = useMemo(() => ({ name: 'kapixel', className: 'dockview-theme-kapixel', gap: 6, colorScheme: s.theme, dndTabIndicator: 'line' as const }), [s.theme]);
   return <div className="app" onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); openFile(f).catch((x: Error) => toast(x.message, 'error')); } }}>
@@ -89,7 +89,7 @@ export function App() {
     <div className="modes"><div className="tabs" role="tablist" aria-label="Tryb pracy">{WORKSPACES.map(([id, n], i) => { const I = WS_ICON[id]; return <button type="button" key={id} role="tab" aria-selected={s.workspace === id} title={`${n} (${keysOf(`w${i + 1}`)})`} onClick={() => go(id)}><I size={17} aria-hidden /><span>{n}</span></button>; })}</div>{(s.workspace === 'draw' || s.workspace === 'animate') && <ToolOptions />}</div>
     <GuideBar /><StaleBar />
     <main><DockviewReact components={components} defaultTabComponent={Tab} theme={theme} onReady={(e) => attach(e.api)} /></main>
-    <footer className="status"><span title="Nazwa projektu"><span data-raw>{p.name}</span>{s.dirty ? ' (niezapisany w pliku)' : ''}</span><span>{w} px</span>{s.cursor && <span>X {s.cursor[0]}, Y {s.cursor[1]}</span>}<span className={s.saved === 'error' ? 'bad' : ''}>{s.saved === 'ok' ? 'Autozapis gotowy' : s.saved === 'saving' ? 'Autozapis…' : 'Autozapis nie działa, zapisz projekt do pliku'}</span><a href="https://cappysoft.pl" target="_blank" rel="noopener">© 2026 CappySoft.pl</a></footer>
+    <footer className="status"><span title="Nazwa projektu"><span data-raw>{p.name}</span>{s.dirty ? ' (niezapisany w pliku)' : ''}</span><span>{w} px</span>{s.cursor && <span>X {s.cursor[0]}, Y {s.cursor[1]}</span>}<span className={s.saved === 'error' ? 'bad' : ''}>{s.saved === 'ok' ? 'Autozapis gotowy' : s.saved === 'saving' ? 'Autozapis…' : 'Autozapis nie działa, zapisz projekt do pliku'}</span><a href="https://cappysoft.pl" target="_blank" rel="noopener">© 2026 CappySoft.pl</a><a className="cs-o" href="https://cappysoft.pl/2026/12/19/cappypixel/" target="_blank" rel="noopener"><span lang="pl">O aplikacji na CappySoft.pl</span><span lang="en">About this app on CappySoft.pl</span></a></footer>
     <div className="toasts" role="status">{s.toasts.map((t) => <div key={t.id} className={t.kind}>{t.text}</div>)}</div>
     {s.palette && <CommandPalette />}{s.shortcuts && <Shortcuts />}{s.dialog && <DialogBox key={s.dialog.title} />}
     {s.start && <StartScreen />}</div>;
