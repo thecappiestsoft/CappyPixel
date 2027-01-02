@@ -1,6 +1,7 @@
 /** Słownik angielski. Jeden wiersz: polski | angielski. {0}, {1} to wstawiane wartości. */
 export const EN_TEXT = `
 Bez nazwy | Untitled
+O aplikacji na CappySoft.pl | About this app on CappySoft.pl
 CappyPixel – edytor pixel artu i animacji 2D | CappyPixel – pixel art and 2D animation editor
 Kamera | Camera
 Warstwa | Layer
